@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// E2E_PORT lets two checkouts run their tests at the same time without sharing a server.
+const PORT = Number(process.env['E2E_PORT'] ?? 4173);
 
 // Runs against the production build (npm run e2e builds first).
 // WebGL uses software rendering so screenshots do not depend on the GPU.

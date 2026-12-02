@@ -10,7 +10,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/main.ts'],
+      // src/render3d/webgl needs a GL context; it is covered by Playwright (e2e/render.spec.ts).
+      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/render3d/webgl/**'],
       reporter: ['text-summary', 'html'],
       thresholds: {
         'src/core/**': { lines: 100, branches: 100 },
