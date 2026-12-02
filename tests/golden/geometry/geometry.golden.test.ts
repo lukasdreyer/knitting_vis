@@ -23,6 +23,6 @@ describe('geometry golden files', () => {
     const scene = buildScene(state, params);
     const parsed = JSON.parse(sceneToGoldenJson(scene)) as { points: number[][]; radius: number };
     expect(parsed.points).toHaveLength(scene.yarn.points.length);
-    expect(parsed.radius).toBe(1);
+    expect(parsed.radius).toBe(params.yarnDiameter / 2);
   });
 });

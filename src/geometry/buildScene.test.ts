@@ -106,6 +106,69 @@ describe('buildScene: layout', () => {
   });
 });
 
+describe('buildScene: working yarn', () => {
+  /** Smallest distance of the working yarn's centre-line from the axis of a needle near its tip. */
+  const tipDistance = (scene: YarnScene, needle: 0 | 1): number => {
+    const { tip, direction, diameter } = scene.needles[needle]!;
+    const working = scene.yarn.spans.at(-1)!;
+    let min = Infinity;
+    for (let i = working.start; i <= working.end; i++) {
+      const p = scene.yarn.points[i]!;
+      // Along the shaft, from the tip one needle diameter back.
+      const back = Math.min(diameter, Math.max(0, (tip[0] - p[0]) * direction[0]));
+      const onAxis = tip[0] - back * direction[0];
+      min = Math.min(min, Math.hypot(p[0] - onAxis, p[1] - tip[1], p[2] - tip[2]));
+    }
+    return min;
+  };
+  const fabrics: [string, KnitState][] = [
+    ['in the middle of a right-side row', handState({ mode: 'flat', ...SHAPE })],
+    [
+      'in the middle of a right-side row, yarn in front',
+      handState({ mode: 'flat', ...SHAPE, workingYarn: 'front' }),
+    ],
+    [
+      'in the middle of a wrong-side row',
+      handState({ mode: 'flat', stitches: 6, rows: 4, done: 3 }),
+    ],
+    [
+      'in the middle of a wrong-side row, yarn in front',
+      handState({ mode: 'flat', stitches: 6, rows: 4, done: 3, workingYarn: 'front' }),
+    ],
+    ['after a turn', handState({ mode: 'flat', stitches: 6, rows: 3, done: 0 })],
+    [
+      'after a turn, yarn in front',
+      handState({ mode: 'flat', stitches: 6, rows: 3, done: 0, workingYarn: 'front' }),
+    ],
+    ['at the start of a round', handState({ mode: 'round', stitches: 6, rows: 3, done: 0 })],
+    [
+      'at the start of a round, yarn in front',
+      handState({ mode: 'round', stitches: 6, rows: 3, done: 0, workingYarn: 'front' }),
+    ],
+  ];
+
+  it.each(fabrics)(
+    '%s it keeps clear of both needle tips and ends away from the fabric on its side',
+    (_name, state) => {
+      const d = DEFAULT_PARAMS.yarnDiameter;
+      const r = DEFAULT_PARAMS.needleDiameter / 2;
+      for (const tension of [0, 0.5, 1]) {
+        const scene = buildScene(state, { ...DEFAULT_PARAMS, tension });
+        expect(codes(scene)).toEqual([]);
+        // At least a quarter of a yarn diameter of air at any tension, a whole one by default.
+        const air = tension === 0.5 ? 1 : 0.25;
+        expect(tipDistance(scene, 0)).toBeGreaterThan(r + d / 2 + air * d);
+        expect(tipDistance(scene, 1)).toBeGreaterThan(r + d / 2 + air * d);
+        const end = scene.yarn.points.at(-1)!;
+        expect(end[2] * (state.workingYarn === 'front' ? 1 : -1)).toBeGreaterThan(4 * d);
+        // Up and to the knitter's right, where the right hand holds it.
+        expect(end[0]).toBeGreaterThan(scene.needles[1]!.tip[0]);
+        expect(end[1]).toBeGreaterThan(scene.needles[1]!.tip[1]);
+      }
+    },
+  );
+});
+
 describe('buildScene: facing', () => {
   it('mirrors the columns when the wrong side faces the knitter', () => {
     const rs = buildScene(westernStocking({ stitches: 6, rows: 3, done: 2 }), DEFAULT_PARAMS);
@@ -403,6 +466,25 @@ describe('buildScene: former counter-examples', () => {
       tension: 0,
     });
   });
+
+  it('two foundation loops of thin yarn: the loop the working yarn leaves does not set the needle height for the other', () => {
+    const state = handState({ mode: 'flat', stitches: 2, rows: 1, done: 0, workingYarn: 'front' });
+    assertLiveLoopLength(state, { yarnDiameter: 0.5, needleDiameter: 2, tension: 0 });
+  });
+
+  it('after a turn the loop made last, which lacks half a sinker, is not too short', () => {
+    const state = handState({ mode: 'flat', stitches: 2, rows: 2, done: 0, workingYarn: 'front' });
+    expect(state.yarnOrder).toEqual([0, 1, 3, 2]);
+    assertLiveLoopLength(state, { yarnDiameter: 0.5, needleDiameter: 2, tension: 0 });
+  });
+
+  it.each(['front', 'back'] as const)(
+    'a column of thick yarn on the thinnest needle has no kink where the legs meet the needle (yarn in %s)',
+    (workingYarn) => {
+      const state = handState({ mode: 'flat', stitches: 1, rows: 2, done: 0, workingYarn });
+      assertContinuity(state, { yarnDiameter: 6.366957732455661, needleDiameter: 2, tension: 0 });
+    },
+  );
 
   it('the legs of a twisted foundation loop cross once, also when both pass through the same point', () => {
     const state = handState({

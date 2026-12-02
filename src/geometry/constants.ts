@@ -32,7 +32,7 @@ export const LINK_LENGTH = 0.985;
  * diameters: the way from the neck up through the parent loop to where the legs part
  * (INTERLOCK + PART_RISE), plus what the lowest needle position (NEEDLE_REST) and the lean of
  * the legs add to the way round the needle compared with its circumference. Measured on the
- * layout (4.5 … 5.3 for both legs together, depending on needle and yarn) and rounded up, so
+ * layout (4.5 … 5.6 for both legs together, most in ribbing with its longer sinkers) and rounded up, so
  * that at tension 1 the needle sits a little above its lowest position.
  */
 export const MIN_LEG = 2.9;

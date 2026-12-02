@@ -7,7 +7,8 @@
 //   npm run geometry:dump -- <case> --out <dir>
 //
 // Runs directly in Node (type stripping). The project's sources import each other without
-// file extensions, which Node does not resolve by itself, hence the small resolve hook.
+// file extensions and import directories, which Node does not resolve by itself, hence the
+// small resolve hook.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -23,7 +24,12 @@ registerHooks({
       return nextResolve(specifier, context);
     } catch (error) {
       if (specifier.startsWith('.') && !/\.[cm]?[jt]s$/.test(specifier)) {
-        return nextResolve(`${specifier}.ts`, context);
+        try {
+          return nextResolve(`${specifier}.ts`, context);
+        } catch {
+          // A directory, such as '../src/core'.
+          return nextResolve(`${specifier}/index.ts`, context);
+        }
       }
       throw error;
     }

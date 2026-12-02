@@ -9,7 +9,7 @@ import {
   NEIGHBOUR_FACTOR,
   S_MAX,
 } from './constants';
-import { clampParams, DEFAULT_PARAMS, PARAM_RANGES, stitchMetrics } from './metrics';
+import { clampParams, DEFAULT_PARAMS, PARAM_RANGES, stitchMetrics, YARN_WEIGHTS } from './metrics';
 import type { PhysicalParams } from './types';
 
 const KEYS = ['yarnDiameter', 'needleDiameter', 'tension'] as const;
@@ -29,6 +29,54 @@ describe('DEFAULT_PARAMS and PARAM_RANGES', () => {
       tension: { min: 0, max: 1 },
     });
   });
+});
+
+describe('YARN_WEIGHTS', () => {
+  it('lists fingering, DK, worsted and bulky, from thin to thick, inside the ranges', () => {
+    expect(YARN_WEIGHTS.map((y) => y.name)).toEqual(['fingering', 'dk', 'worsted', 'bulky']);
+    for (const [k, y] of YARN_WEIGHTS.entries()) {
+      expect(y.yarnDiameter).toBeGreaterThanOrEqual(PARAM_RANGES.yarnDiameter.min);
+      expect(y.yarnDiameter).toBeLessThanOrEqual(PARAM_RANGES.yarnDiameter.max);
+      expect(y.needleDiameter).toBeGreaterThanOrEqual(PARAM_RANGES.needleDiameter.min);
+      expect(y.needleDiameter).toBeLessThanOrEqual(PARAM_RANGES.needleDiameter.max);
+      if (k > 0) {
+        expect(y.yarnDiameter).toBeGreaterThan(YARN_WEIGHTS[k - 1]!.yarnDiameter);
+        expect(y.needleDiameter).toBeGreaterThan(YARN_WEIGHTS[k - 1]!.needleDiameter);
+      }
+    }
+  });
+
+  it('the defaults are DK yarn on its usual needle at medium tension', () => {
+    const dk = YARN_WEIGHTS.find((y) => y.name === 'dk')!;
+    expect(DEFAULT_PARAMS).toEqual({
+      yarnDiameter: dk.yarnDiameter,
+      needleDiameter: dk.needleDiameter,
+      tension: 0.5,
+    });
+  });
+
+  // Gauge of hand knitting as printed on ball bands: stitches × rows per 10 cm.
+  it.each<[string, number, number]>([
+    ['fingering', 28, 36],
+    ['dk', 22, 30],
+    ['worsted', 18, 24],
+    ['bulky', 14, 20],
+  ])(
+    '%s on its usual needle at tension 0.5 knits to about %d stitches and %d rows per 10 cm',
+    (name, stitches, rows) => {
+      const { yarnDiameter, needleDiameter } = YARN_WEIGHTS.find((y) => y.name === name)!;
+      const m = stitchMetrics({ yarnDiameter, needleDiameter, tension: 0.5 });
+      const width = 100 / stitches;
+      const height = 100 / rows;
+      expect(Math.abs(m.stitchWidth - width) / width).toBeLessThan(0.1);
+      expect(Math.abs(m.rowHeight - height) / height).toBeLessThan(0.2);
+      // Not jammed: both come from the stitch length.
+      expect(m.stitchWidth).toBeCloseTo(m.stitchLength / K_WALE, 12);
+      expect(m.rowHeight).toBeCloseTo(m.stitchLength / K_COURSE, 12);
+      // Peirce: a stitch is at least four yarn diameters wide.
+      expect(m.stitchWidth).toBeGreaterThan(4 * yarnDiameter);
+    },
+  );
 });
 
 describe('clampParams', () => {

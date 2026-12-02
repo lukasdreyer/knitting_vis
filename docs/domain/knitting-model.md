@@ -104,21 +104,51 @@ The style table above likewise assumes that the cast-on has the mount the style 
 
 ## Physical parameters
 
-| Parameter       | Symbol | Unit                  | UI range (initial) |
-| --------------- | ------ | --------------------- | ------------------ |
-| Yarn diameter   | `d_y`  | mm                    | 0.5 – 8            |
-| Needle diameter | `d_n`  | mm                    | 2 – 12             |
-| Tension         | `t`    | 0 (loose) – 1 (tight) | 0 – 1              |
+| Parameter       | Symbol | Unit                  | UI range | Default |
+| --------------- | ------ | --------------------- | -------- | ------- |
+| Yarn diameter   | `d_y`  | mm                    | 0.5 – 8  | 0.9     |
+| Needle diameter | `d_n`  | mm                    | 2 – 12   | 4       |
+| Tension         | `t`    | 0 (loose) – 1 (tight) | 0 – 1    | 0.5     |
 
-**Tension is defined as slack in stitch length**, nothing else. The shortest loop that still fits around the needle has centre-line length around the needle of roughly `π·(d_n + d_y)` plus two legs. Stitch length is
+**Yarn diameter is the effective diameter**: that of the yarn as it lies compressed in the fabric, which is the diameter of the tube that is drawn. It is much smaller than what the yarn measures lying relaxed on a table (a DK yarn looks 2 mm thick but packs like a 0.9 mm tube). Hand-knitting yarns lie between about 0.5 mm (lace) and 2 mm (super bulky); the range goes up to 8 mm so that the jammed states can be shown, but with yarn thicker than about half the needle diameter the fabric is always jammed.
+
+Presets (`YARN_WEIGHTS` in `src/geometry`), chosen so that the model gives the gauge printed on ball bands at tension 0.5. Gauge is in stitches × rows per 10 cm of stocking stitch:
+
+| Yarn weight | Effective `d_y` | Usual needle | Ball-band gauge | Model: stitch width × row height | Model gauge |
+| ----------- | --------------- | ------------ | --------------- | -------------------------------- | ----------- |
+| Fingering   | 0.65 mm         | 3 mm         | 28 × 36         | 3.38 × 2.71 mm                   | 29.6 × 36.8 |
+| DK          | 0.9 mm          | 4 mm         | 22 × 30         | 4.57 × 3.67 mm                   | 21.9 × 27.2 |
+| Worsted     | 1.1 mm          | 5 mm         | 18 × 24         | 5.66 × 4.55 mm                   | 17.7 × 22.0 |
+| Bulky       | 1.3 mm          | 6.5 mm       | 14 × 20         | 7.10 × 5.71 mm                   | 14.1 × 17.5 |
+
+DK on a 4 mm needle is the default. Widths are within 6 % of the ball band, row heights within 15 % (the model's rows are a little too tall; see below). `src/geometry/metrics.test.ts` holds this table as a test.
+
+**Tension is defined as slack in stitch length**, nothing else. Stitch length is
 
 ```
-ℓ = ℓ_min(d_n, d_y) · (1 + s),   s = s_max · (1 − t)
+ℓ = ℓ_min(d_n, d_y) · (1 + s),   s = s_max · (1 − t),   s_max = 0.2
+
+ℓ_min = K_w / (K_w − 0.985) · (π·(d_n + d_y) + 5.8·d_y)
 ```
 
-with `s_max` a tunable constant. At `t = 1` loops hug the needle; at `t = 0` they hang loosely below it. Stitch width and row height of the fabric below the needle are derived from `ℓ` and `d_y`. The classical textile models (Munden: spacing proportional to stitch length; Peirce: jamming limits in multiples of yarn diameter) are the reference for the proportions; the constants are tuned by eye and frozen by golden tests. There is no force simulation in version 1.
+`π·(d_n + d_y)` is the centre-line of one turn round the needle. `5.8·d_y` is what a rigid tube needs in addition to get from the row below up to the needle: through the parent loop and past its head. The factor in front accounts for the yarn that links a loop to its neighbour, which is 0.985 stitch widths long, and the stitch width is itself `ℓ / K_w`. At `t = 1` the needle rests on the row below and the loops hug it; at `t = 0` the loops are 20 % longer and hang below the needle.
 
-Combinations that cannot exist (for example a yarn so thick that neighbouring loops would overlap at the chosen tension) are not errors. The geometry reports a warning and clamps to the nearest feasible layout.
+Stitch width and row height follow from the stitch length (Munden) and never go below the jamming limits (Peirce):
+
+```
+stitch width = max(ℓ / K_w, 4.5·d_y),   K_w = 5.95
+row height   = max(ℓ / K_c, 3.7·d_y),   K_c = 7.4
+```
+
+When a limit applies, or when even the lowest needle position leaves the loops longer than `ℓ`, the scene carries the warning `clamped`.
+
+How this differs from real knitting, and why:
+
+- **The stitch is about 1.5 times too long for its gauge.** Munden measured `K_w ≈ 3.8` and `K_c ≈ 5.0` on relaxed fabric, and real loops are about `π·(d_n + d_y)` long, with little added. Here the yarn is a rigid tube that cannot be squeezed or bent sharply, and live loops sit one stitch width apart on the needle, so a loop cannot be shorter than one turn round the needle plus the way up from the row below plus the link to its neighbour. With `d_y` as the effective diameter and the larger `K` values, the fabric still has the real gauge: stitch width and row height are right, and the loops are rounder and more open than real ones, which flatten against each other.
+- **Rows are 10–15 % too tall**, because a lower row height would make the rigid tubes overlap where the loops interlock.
+- The constants are tuned by eye and by the gauge table and frozen by golden tests. There is no force simulation in version 1.
+
+Combinations that cannot exist (for example a yarn so thick that neighbouring loops would overlap at the chosen tension) are not errors. The geometry reports a warning and clamps to the nearest feasible layout. With the default yarn that happens on needles of 3 mm and below at medium tension, which is how the app shows "needle too small for this yarn".
 
 ## Open questions to confirm with a real swatch
 

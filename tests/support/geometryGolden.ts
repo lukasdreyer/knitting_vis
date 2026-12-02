@@ -2,33 +2,48 @@
 // (tests/golden/geometry) and the debug script (scripts/geometry-dump.ts).
 // (No vitest or fast-check import here: the script loads this file in plain Node.)
 
+import { createState, run } from '../../src/core';
 import type { KnitState } from '../../src/core/types';
 import type { PhysicalParams, Vec3, YarnScene } from '../../src/geometry/types';
-import { combinationStocking, twistedRowsStocking, westernStocking } from './geometryStates';
+import type { ScenarioName } from './fixtures';
+import { SCENARIO_STITCHES, SCENARIOS } from './fixtures';
 
 export interface GeometryCase {
   readonly state: KnitState;
   readonly params: PhysicalParams;
 }
 
+/** The defaults of the app: DK yarn on a 4 mm needle. */
 const DEFAULT: PhysicalParams = { yarnDiameter: 0.9, needleDiameter: 4, tension: 0.5 };
 /** Thick yarn on a thin needle. */
 const THICK: PhysicalParams = { yarnDiameter: 1.4, needleDiameter: 3, tension: 0.5 };
-/** Three rows of six stitches above the foundation, in the middle of the fourth row. */
-const SHAPE = { stitches: 6, rows: 3, done: 3 };
+/** Three rows above the foundation, and half of the fourth row. */
+const STEPS = 3 * SCENARIO_STITCHES + SCENARIO_STITCHES / 2;
+
+/** The state of a teaching scenario of fixtures.ts after STEPS stitches, as src/core makes it. */
+function scenarioState(name: ScenarioName): KnitState {
+  const { config, style, pattern } = SCENARIOS[name];
+  return run(createState(config), style, pattern, STEPS);
+}
 
 /**
- * {Western, Combination, Eastern purl with front knit} × {default, thick yarn on thin needle}.
- * The plan defines these through styles run by src/core; until that exists here, equivalent
- * states are built by hand (see geometryStates.ts).
+ * {Western, Combination, Eastern purl with front knit} × {default, thick yarn on thin needle},
+ * flat stocking stitch. In the third pair the loops of the purl row are twisted by the knit
+ * row above it.
  */
 export const GOLDEN_CASES: Record<string, GeometryCase> = {
-  western: { state: westernStocking(SHAPE), params: DEFAULT },
-  'western-thick': { state: westernStocking(SHAPE), params: THICK },
-  combination: { state: combinationStocking(SHAPE), params: DEFAULT },
-  'combination-thick': { state: combinationStocking(SHAPE), params: THICK },
-  'twisted-rows': { state: twistedRowsStocking(SHAPE), params: DEFAULT },
-  'twisted-rows-thick': { state: twistedRowsStocking(SHAPE), params: THICK },
+  western: { state: scenarioState('westernFlatStockinette'), params: DEFAULT },
+  'western-thick': { state: scenarioState('westernFlatStockinette'), params: THICK },
+  combination: { state: scenarioState('combinationFlatStockinette'), params: DEFAULT },
+  'combination-thick': { state: scenarioState('combinationFlatStockinette'), params: THICK },
+  'twisted-rows': {
+    state: scenarioState('easternPurlWesternKnitFlatStockinette'),
+    params: DEFAULT,
+  },
+  'twisted-rows-thick': {
+    state: scenarioState('easternPurlWesternKnitFlatStockinette'),
+    params: THICK,
+  },
 };
 
 /** Rounded to 1e-4 mm, so that harmless float noise does not show up as a diff. */
