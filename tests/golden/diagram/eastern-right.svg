@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24.562 -8.086 41.651 22.823" role="img" aria-labelledby="diagram-title diagram-desc" class="diagram diagram--eastern diagram--right">
+<title id="diagram-title">Cross-section: Eastern mount</title>
+<desc id="diagram-desc">Eastern mount: the leading leg is behind the needle. Right needle, seen from its tip; the fabric hangs to the left. The working yarn is in front of the work. The loop was wrapped clockwise.</desc>
+<rect class="diagram__background" x="-24.562" y="-8.086" width="41.651" height="22.823" fill="#f7f5f0">
+</rect>
+<g class="diagram__workingYarn" fill="none">
+<path d="M-14.178 5.097 L-14.04 5.19 L-13.892 5.279 L-13.734 5.366 L-13.567 5.449 L-13.391 5.529 L-13.206 5.606 L-13.013 5.68 L-12.812 5.751 L-12.603 5.82 L-12.387 5.886 L-12.164 5.95 L-11.934 6.011 L-11.698 6.07 L-11.456 6.126 L-11.208 6.181 L-10.954 6.234 L-10.696 6.285 L-10.433 6.334 L-10.166 6.381 L-9.894 6.427 L-9.619 6.472 L-9.34 6.515 L-9.059 6.557 L-8.774 6.598 L-8.487 6.637 L-8.198 6.676 L-7.908 6.714 L-7.616 6.752 L-7.322 6.788 L-7.028 6.825 L-6.734 6.861 L-6.439 6.896 L-6.145 6.932 L-5.851 6.967 L-5.558 7.002 L-5.267 7.038 L-4.976 7.074 L-4.688 7.11 L-4.402 7.146 L-4.118 7.183 L-3.838 7.221 L-3.56 7.26 L-3.286 7.299 L-3.016 7.339 L-2.749 7.381 L-2.488 7.423 L-2.231 7.467 L-1.979 7.513 L-1.733 7.559 L-1.493 7.608 L-1.258 7.658 L-1.031 7.71 L-0.81 7.763 L-0.596 7.819 L-0.389 7.877 L-0.191 7.937 L0 8 L0.316 8.111 L0.619 8.225 L0.912 8.34 L1.194 8.458 L1.466 8.578 L1.729 8.7 L1.983 8.823 L2.228 8.948" stroke-linejoin="round" stroke-linecap="round" stroke="#1f2328" stroke-width="2">
+</path>
+<path d="M-14.178 5.097 L-14.04 5.19 L-13.892 5.279 L-13.734 5.366 L-13.567 5.449 L-13.391 5.529 L-13.206 5.606 L-13.013 5.68 L-12.812 5.751 L-12.603 5.82 L-12.387 5.886 L-12.164 5.95 L-11.934 6.011 L-11.698 6.07 L-11.456 6.126 L-11.208 6.181 L-10.954 6.234 L-10.696 6.285 L-10.433 6.334 L-10.166 6.381 L-9.894 6.427 L-9.619 6.472 L-9.34 6.515 L-9.059 6.557 L-8.774 6.598 L-8.487 6.637 L-8.198 6.676 L-7.908 6.714 L-7.616 6.752 L-7.322 6.788 L-7.028 6.825 L-6.734 6.861 L-6.439 6.896 L-6.145 6.932 L-5.851 6.967 L-5.558 7.002 L-5.267 7.038 L-4.976 7.074 L-4.688 7.11 L-4.402 7.146 L-4.118 7.183 L-3.838 7.221 L-3.56 7.26 L-3.286 7.299 L-3.016 7.339 L-2.749 7.381 L-2.488 7.423 L-2.231 7.467 L-1.979 7.513 L-1.733 7.559 L-1.493 7.608 L-1.258 7.658 L-1.031 7.71 L-0.81 7.763 L-0.596 7.819 L-0.389 7.877 L-0.191 7.937 L0 8 L0.316 8.111 L0.619 8.225 L0.912 8.34 L1.194 8.458 L1.466 8.578 L1.729 8.7 L1.983 8.823 L2.228 8.948" stroke-linejoin="round" stroke-linecap="round" stroke="#6b6558" stroke-width="1.72">
+</path>
+</g>
+<g class="diagram__leadingLeg" fill="none">
+<path d="M-0.705 -2.916 L-1.071 -2.853 L-1.492 -2.763 L-1.954 -2.652 L-2.447 -2.528 L-2.956 -2.395 L-3.47 -2.26 L-3.975 -2.129 L-4.459 -2.008 L-5.005 -1.869 L-5.565 -1.718 L-6.127 -1.563 L-6.684 -1.415 L-7.223 -1.282 L-7.736 -1.174 L-8.213 -1.1 L-8.747 -1.08 L-9.229 -1.114 L-9.704 -1.141 L-10.213 -1.1 L-10.689 -0.988 L-11.195 -0.826 L-11.716 -0.63 L-12.236 -0.416 L-12.74 -0.201 L-13.213 0" stroke-linejoin="round" stroke-linecap="round" stroke="#1f2328" stroke-width="2">
+</path>
+<path d="M-0.705 -2.916 L-1.071 -2.853 L-1.492 -2.763 L-1.954 -2.652 L-2.447 -2.528 L-2.956 -2.395 L-3.47 -2.26 L-3.975 -2.129 L-4.459 -2.008 L-5.005 -1.869 L-5.565 -1.718 L-6.127 -1.563 L-6.684 -1.415 L-7.223 -1.282 L-7.736 -1.174 L-8.213 -1.1 L-8.747 -1.08 L-9.229 -1.114 L-9.704 -1.141 L-10.213 -1.1 L-10.689 -0.988 L-11.195 -0.826 L-11.716 -0.63 L-12.236 -0.416 L-12.74 -0.201 L-13.213 0" stroke-linejoin="round" stroke-linecap="round" stroke="#d55e00" stroke-width="1.72">
+</path>
+</g>
+<g class="diagram__arc" fill="none">
+<path d="M-0.705 -2.916 L-0.267 -2.973 L0.096 -2.994 L0.451 -2.966 L1.014 -2.822 L1.54 -2.574 L2.007 -2.228 L2.4 -1.8 L2.701 -1.302 L2.903 -0.757 L2.993 -0.183 L2.973 0.398 L2.839 0.964 L2.601 1.494 L2.263 1.967 L1.842 2.368 L1.35 2.677 L0.809 2.889 L0.236 2.989 L-0.345 2.98 L-0.696 2.914 L-1.04 2.798 L-1.448 2.628" stroke-linejoin="round" stroke-linecap="round" stroke="#1f2328" stroke-width="2">
+</path>
+<path d="M-0.705 -2.916 L-0.267 -2.973 L0.096 -2.994 L0.451 -2.966 L1.014 -2.822 L1.54 -2.574 L2.007 -2.228 L2.4 -1.8 L2.701 -1.302 L2.903 -0.757 L2.993 -0.183 L2.973 0.398 L2.839 0.964 L2.601 1.494 L2.263 1.967 L1.842 2.368 L1.35 2.677 L0.809 2.889 L0.236 2.989 L-0.345 2.98 L-0.696 2.914 L-1.04 2.798 L-1.448 2.628" stroke-linejoin="round" stroke-linecap="round" stroke="#b9b2a3" stroke-width="1.72">
+</path>
+</g>
+<g class="diagram__trailingLeg" fill="none">
+<path d="M-1.448 2.628 L-1.784 2.47 L-2.166 2.273 L-2.583 2.045 L-3.026 1.795 L-3.482 1.532 L-3.942 1.267 L-4.395 1.008 L-4.83 0.764 L-5.32 0.479 L-5.817 0.168 L-6.317 -0.149 L-6.812 -0.453 L-7.298 -0.725 L-7.767 -0.948 L-8.213 -1.1 L-8.731 -1.197 L-9.215 -1.218 L-9.698 -1.18 L-10.213 -1.1 L-10.689 -0.988 L-11.195 -0.826 L-11.716 -0.63 L-12.236 -0.416 L-12.74 -0.201 L-13.213 0" stroke-linejoin="round" stroke-linecap="round" stroke="#1f2328" stroke-width="2">
+</path>
+<path d="M-1.448 2.628 L-1.784 2.47 L-2.166 2.273 L-2.583 2.045 L-3.026 1.795 L-3.482 1.532 L-3.942 1.267 L-4.395 1.008 L-4.83 0.764 L-5.32 0.479 L-5.817 0.168 L-6.317 -0.149 L-6.812 -0.453 L-7.298 -0.725 L-7.767 -0.948 L-8.213 -1.1 L-8.731 -1.197 L-9.215 -1.218 L-9.698 -1.18 L-10.213 -1.1 L-10.689 -0.988 L-11.195 -0.826 L-11.716 -0.63 L-12.236 -0.416 L-12.74 -0.201 L-13.213 0" stroke-linejoin="round" stroke-linecap="round" stroke="#f7f5f0" stroke-width="1.72">
+</path>
+<path d="M-1.448 2.628 L-1.784 2.47 L-2.166 2.273 L-2.583 2.045 L-3.026 1.795 L-3.482 1.532 L-3.942 1.267 L-4.395 1.008 L-4.83 0.764 L-5.32 0.479 L-5.817 0.168 L-6.317 -0.149 L-6.812 -0.453 L-7.298 -0.725 L-7.767 -0.948 L-8.213 -1.1 L-8.731 -1.197 L-9.215 -1.218 L-9.698 -1.18 L-10.213 -1.1 L-10.689 -0.988 L-11.195 -0.826 L-11.716 -0.63 L-12.236 -0.416 L-12.74 -0.201 L-13.213 0" stroke="#0072b2" stroke-width="1.72" stroke-dasharray="1.2 1">
+</path>
+</g>
+<circle class="diagram__needle" cx="0" cy="0" r="2" fill="#5a6570" stroke="#1f2328" stroke-width="0.14">
+</circle>
+<circle class="diagram__leg diagram__leg--leadingLeg diagram__leg--back" cx="-0.705" cy="-2.916" r="0.79" fill="#d55e00" stroke="#1f2328" stroke-width="0.42000000000000004">
+</circle>
+<circle cx="-0.705" cy="-2.916" r="0.36" fill="#1f2328">
+</circle>
+<circle class="diagram__leg diagram__leg--trailingLeg diagram__leg--front" cx="-1.448" cy="2.628" r="0.86" fill="#f7f5f0" stroke="#0072b2" stroke-width="0.28">
+</circle>
+<g class="diagram__wrap diagram__wrap--cw">
+<path d="M2.9 -5.023 L3.327 -4.751 L3.728 -4.443 L4.101 -4.101 L4.443 -3.728 L4.751 -3.327 L5.023 -2.9 L5.257 -2.451 L5.45 -1.984 L5.602 -1.501 L5.712 -1.007 L5.778 -0.506 L5.8 0 L5.778 0.506 L5.712 1.007 L5.602 1.501 L5.45 1.984 L5.257 2.451 L5.023 2.9 L4.751 3.327 L4.443 3.728 L4.101 4.101 L3.728 4.443 L3.327 4.751 L2.9 5.023" fill="none" stroke="#1f2328" stroke-width="0.4" stroke-linecap="round">
+</path>
+<path d="M1.92 5.473 L4.207 5.215 L3.076 3.814 Z" fill="#1f2328">
+</path>
+</g>
+<g class="diagram__labels" fill="#1f2328" font-size="1.101" font-family="system-ui, sans-serif">
+<text x="7.4" y="-2.615" text-anchor="start" data-key="diagram.label.leadingLeg">leading leg</text>
+<text x="7.4" y="3.385" text-anchor="start" data-key="diagram.label.trailingLeg">trailing leg</text>
+<text x="7.4" y="0.385" text-anchor="start" data-key="diagram.label.wrap.cw">wrap ↻ (cw)</text>
+<text x="2.228" y="10.994" text-anchor="middle" data-key="diagram.label.workingYarn">working yarn</text>
+<text x="-14.874" y="0.385" text-anchor="end" data-key="diagram.label.fabric">fabric</text>
+<text x="-3.737" y="-6.104" text-anchor="middle" data-key="diagram.label.back">back</text>
+<text x="-3.737" y="13.416" text-anchor="middle" data-key="diagram.legend.you">front · you ↓</text>
+</g>
+</svg>
