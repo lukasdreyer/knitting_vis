@@ -42,3 +42,14 @@ Coverage: ≥ 95 % lines.
 
 - Tests pass; no import of `three`.
 - A side-by-side of Western and Eastern diagrams is immediately distinguishable in greyscale (attach both SVGs to the report).
+
+## As built (2026-12-02)
+
+The source of truth for the interface is `src/diagram/index.ts`. Differences from the plan above that plan 06 must know:
+
+- `renderDiagram(model, t, palette, { idPrefix })`: pass `PALETTES[theme]`; two diagrams on one page need different `idPrefix` values.
+- `describeDiagram(model, t)` returns the `<desc>` sentence; `DIAGRAM_KEYS` lists the i18n keys the app must translate (English and German test dictionaries are in `tests/support/diagramText.ts`). Labels should stay under about 16 characters.
+- `buildDiagramModel` throws `DiagramError` for a loop that is not on a needle.
+- Orientation: the true view at the tip of the needle the loop sits on, rotated so the knitter is at the bottom. "Up" is therefore sideways, and the fabric hangs to the right for the left needle and to the left for the right needle. Whether to switch to "up is up" is an open design question for the user.
+- The wrap arrow is shown only for the loop made last, and not at the start of a round (see the wrap entry in the domain document).
+- The SVG golden files change whenever live-loop geometry or the palette changes; they are not approved by a human.

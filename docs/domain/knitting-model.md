@@ -44,6 +44,10 @@ A live loop is a piece of a helix around the needle axis. **Mount is the handedn
 
 Consequence used throughout: **turning the work does not change the mount of any loop.**
 
+### Wrap direction seen from the other needle
+
+The `ccw`/`cw` convention is defined at the right needle's tip, where the loop is made. After the work is turned (flat knitting) the same loop sits on the left needle and its wrap still looks the same from that needle's tip. At the start of a new round the loop moves to the left needle without a turn, and from that tip a `ccw` wrap looks clockwise. Views that draw a wrap arrow therefore show it only while it matches the convention.
+
 ## Rules
 
 These three rules are the whole core of the model.

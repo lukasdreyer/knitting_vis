@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Plans 01–03 are done as of 2026-12-02: tooling, the core knitting model and the yarn geometry, with cross-component tests in `tests/integration/`. There is still no UI beyond a placeholder page. Next are plans 04 and 05. Update this section as plans land.
+Plans 01–05 are done as of 2026-12-02: tooling, core knitting model, yarn geometry, 3D renderer and cross-section diagram, with cross-component tests in `tests/integration/`. The app itself is still a placeholder page; the renderer can be seen on the test page `e2e/fixtures/render.html`. Next is plan 06. Plans 04 and 05 each end with an "As built" section listing where the code differs from the plan; read it before using their APIs. Update this section as plans land.
 
-Known geometry limits (see the plan 03 section "Known limits"): the fabric gauge is about twice too loose compared with real knitting, twisted loops whose face differs from their parent's always report `overlap`, and the golden files are not yet approved by a human.
+Known geometry limits (see the plan 03 section "Known limits"): the fabric gauge is about twice too loose compared with real knitting, twisted loops whose face differs from their parent's always report `overlap`, and the golden files are not yet approved by a human. The 30 fps criterion of the renderer is unverified because this machine has no GPU.
 
 Node is installed through nvm (`~/.nvm`, version from `.nvmrc`). If `node` is not on `PATH` in a non-interactive shell, run `source ~/.nvm/nvm.sh` first.
 
@@ -35,6 +35,7 @@ core (KnitState)  →  geometry (YarnScene)  →  render3d (Three.js)  ┐
 - `src/geometry`: pure. Builds the yarn centre-line and needle placement in millimetres from a `KnitState` and physical parameters. Also contains _measurement_ functions (`measureMount`, `minClearance`, …) that work only from the generated curve. Tests compare these measurements against what `core` says, so the two layers check each other; never implement a measurement by reading the answer from `KnitState`.
 - `src/render3d`: the only place that may import `three`. Split into a pure `buildMeshData` (tested in Node) and a thin WebGL shell.
 - `src/diagram`: SVG cross-section along the needle axis, derived from the same `YarnScene` as the 3D view.
+- `src/palette`: plain colour data shared by `render3d` and `diagram`, with a test for contrast and colour-vision deficiencies.
 - `src/app`: single serialisable `AppState` store; `KnitState` and `YarnScene` are derived by recomputation, not stored. State is mirrored into the URL hash for sharing. All UI text goes through i18n (`de`, `en`).
 
 Import rules (enforced by ESLint): `core` imports nothing; `geometry` imports only `core` types; `core` and `geometry` never touch DOM globals or `three`; nothing imports `app`.

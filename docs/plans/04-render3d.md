@@ -54,3 +54,20 @@ Coverage target for the pure part (`buildMeshData`, palette, camera-fit maths): 
 - With the default scene, a person can tell at the `threeQuarter` and `needleAxis` presets which leg is in front of the needle without using highlight colours (check by screenshot review in the report).
 - Dragging a slider that re-builds a 6-row × 20-stitch scene stays above 30 frames per second on the development machine.
 - `three` is imported nowhere outside `src/render3d`.
+
+## As built (2026-12-02)
+
+The source of truth for the interface is `src/render3d/types.ts`. Differences from the plan above that plan 06 must know:
+
+- `CameraState` is `{ projection, position, target, viewHeight, cutAtLeftTip }`, plain JSON, up is always +y.
+- The `needleAxis` preset sets `cutAtLeftTip`, which hides everything beyond the left needle's tip. Without it the right needle's loops cover the view.
+- `ViewOptions.needleOpacity` (default 1) makes the needles transparent.
+- `createRenderer(container, { preserveDrawingBuffer })`: needed by tests that read pixels.
+- `Renderer.project(point)` gives screen coordinates of a scene point.
+- `onCameraChange` fires on user interaction and on `setCamera(preset)`, never on `setCameraState`, so two linked views need no feedback guard.
+- The camera fits the knitting, not `scene.bounds` (which include the full needle length).
+- The focus loop is drawn as a separate outline hull; yarn colours are untouched.
+- The yarn tube is built directly along the polyline; Three.js `TubeGeometry` would re-interpolate it.
+- The renderer test page `e2e/fixtures/render.html` is a second Vite entry and is part of the production build.
+- **Not verified:** the 30 fps slider criterion. The development machine has no GPU; software WebGL gives 7–9 fps. CPU work per frame is 18–24 ms (`buildScene` plus `setScene`). Measure on a machine with a GPU.
+- Visual baselines were created locally with software WebGL, not in CI.
