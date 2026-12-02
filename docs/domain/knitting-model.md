@@ -1,0 +1,109 @@
+# Knitting model
+
+This is the single source of truth for knitting terms and rules in this repository. Code, tests and UI text follow it. If code and this document disagree, one of them is a bug; fix it in the same change.
+
+## Scope of version 1
+
+- Right-handed knitting: stitches travel from the left needle to the right needle.
+- Knit and purl only. No increases, decreases, slipped stitches, yarn-overs or cables.
+- Cast-on is abstracted: a foundation row of loops with a configurable mount. Bind-off is not modelled.
+- Flat knitting (work is turned after each row) and knitting in the round (never turned).
+
+## Coordinate system and units
+
+- Units are millimetres.
+- `+x`: along the needles, to the knitter's right. `+y`: up (direction in which the fabric grows). `+z`: towards the knitter (front).
+- "Front" and "back" always mean relative to the knitter, not relative to the right side of the fabric.
+
+## Terms
+
+| Term                  | Meaning                                                                                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loop / stitch         | One loop of yarn. _Live_ while it sits on a needle, _worked_ once a new loop has been pulled through it.                                                                                                                                           |
+| Legs                  | The two strands of a live loop that go down from the needle into the fabric.                                                                                                                                                                       |
+| Leading leg           | The leg of a loop on the left needle that is nearer the needle tip (the knitter's right leg).                                                                                                                                                      |
+| Mount                 | Where the leading leg sits. **Western:** leading leg in front of the needle. **Eastern:** leading leg behind the needle.                                                                                                                           |
+| Wrap direction        | The direction the working yarn is taken around the right needle when a new loop is formed. Convention: named as seen when looking at the tip of the right needle with the tip pointing at the viewer. `ccw` = counter-clockwise, `cw` = clockwise. |
+| Entry                 | Which leg the right needle goes through: `front` (through the front loop) or `back` (through the back loop).                                                                                                                                       |
+| Twisted               | A worked loop whose legs cross at the base.                                                                                                                                                                                                        |
+| Working yarn position | `front` or `back` of the work. Knit needs it in back, purl in front.                                                                                                                                                                               |
+| RS / WS               | Right side / wrong side of the fabric. In flat knitting the side facing the knitter alternates each row.                                                                                                                                           |
+| Face                  | Whether a worked loop shows as a knit "V" or as a purl bump on the RS.                                                                                                                                                                             |
+
+### Formal definition of mount
+
+A live loop is a piece of a helix around the needle axis. **Mount is the handedness of that helix.** This definition does not depend on which hand holds the needle or on camera angle, and it does not change when the work is turned. The mapping from handedness sign to `western`/`eastern` is fixed once in `src/geometry` and guarded by tests.
+
+Consequence used throughout: **turning the work does not change the mount of any loop.**
+
+## Rules
+
+These three rules are the whole core of the model.
+
+1. **Wrap decides the mount of the new loop.**
+   `ccw` → new loop is Western-mounted. `cw` → new loop is Eastern-mounted. This holds for knit and for purl.
+
+2. **Entry versus mount decides twist of the old loop.**
+   Working through the leading leg leaves the old loop open. Working through the trailing leg twists it.
+
+   | Mount of old loop | Entry | Old loop becomes |
+   | ----------------- | ----- | ---------------- |
+   | Western           | front | open             |
+   | Western           | back  | twisted          |
+   | Eastern           | back  | open             |
+   | Eastern           | front | twisted          |
+
+3. **Stitch kind and facing side decide the face.**
+   Knit while the RS faces the knitter, or purl while the WS faces → knit face on RS. Otherwise → purl face on RS.
+
+Rule 1 looks one row ahead (it sets up what the next row finds on the needle). Rule 2 looks one row back. This offset is the thing the tool is meant to make visible: a purl technique chosen now only shows its effect when that loop is worked a row later.
+
+## Knitting styles
+
+A style says, for knit and for purl, which entry and which wrap the knitter uses. `leading` means "whichever leg is leading", that is, the knitter reads the mount and adapts.
+
+| Style               | Knit entry | Knit wrap | Purl entry | Purl wrap | Result in flat stocking stitch                                                                      |
+| ------------------- | ---------- | --------- | ---------- | --------- | --------------------------------------------------------------------------------------------------- |
+| Western             | front      | ccw       | front      | ccw       | All loops Western-mounted, open.                                                                    |
+| Eastern (uncrossed) | back       | cw        | back       | cw        | All loops Eastern-mounted, open.                                                                    |
+| Combination         | leading    | ccw       | leading    | cw        | Loops made by purl rows are Eastern-mounted, loops made by knit rows are Western-mounted; all open. |
+| Western crossed     | back       | ccw       | back       | ccw       | Every loop twisted on purpose.                                                                      |
+| Eastern crossed     | front      | cw        | front      | cw        | Every loop twisted on purpose.                                                                      |
+| Custom              | user       | user      | user       | user      | Whatever follows from the rules.                                                                    |
+
+Purl techniques (standard Continental purl, Norwegian purl, Russian/"lazy" purl, English throw, Portuguese) differ in hand motion. For this model each one reduces to a wrap direction and an entry, so they are presets of the purl half of a style, with the hand motion as descriptive text only.
+
+### Teaching scenarios that fall out of the rules
+
+These are the scenarios the lessons in [../plans/08-lessons.md](../plans/08-lessons.md) are built on, and they double as acceptance tests for the core.
+
+- Western, flat stocking stitch: nothing twists.
+- Combination, flat stocking stitch: nothing twists, mounts alternate by row.
+- Purl with `cw` wrap but knit the next row through the `front` (a Western knitter who picked up an Eastern purl): every knit-row loop twists; purl-row loops do not. Fabric shows alternating twisted rows.
+- Combination in the round, stocking stitch: only knit stitches occur, so nothing twists. Combination in the round with purl rounds (garter, ribbing) and a fixed `front` purl entry: the purl loops twist.
+
+## Physical parameters
+
+| Parameter       | Symbol | Unit                  | UI range (initial) |
+| --------------- | ------ | --------------------- | ------------------ |
+| Yarn diameter   | `d_y`  | mm                    | 0.5 – 8            |
+| Needle diameter | `d_n`  | mm                    | 2 – 12             |
+| Tension         | `t`    | 0 (loose) – 1 (tight) | 0 – 1              |
+
+**Tension is defined as slack in stitch length**, nothing else. The shortest loop that still fits around the needle has centre-line length around the needle of roughly `π·(d_n + d_y)` plus two legs. Stitch length is
+
+```
+ℓ = ℓ_min(d_n, d_y) · (1 + s),   s = s_max · (1 − t)
+```
+
+with `s_max` a tunable constant. At `t = 1` loops hug the needle; at `t = 0` they hang loosely below it. Stitch width and row height of the fabric below the needle are derived from `ℓ` and `d_y`. The classical textile models (Munden: spacing proportional to stitch length; Peirce: jamming limits in multiples of yarn diameter) are the reference for the proportions; the constants are tuned by eye and frozen by golden tests. There is no force simulation in version 1.
+
+Combinations that cannot exist (for example a yarn so thick that neighbouring loops would overlap at the chosen tension) are not errors. The geometry reports a warning and clamps to the nearest feasible layout.
+
+## Open questions to confirm with a real swatch
+
+These do not block implementation; each is isolated behind one function and one test table.
+
+1. **Twist chirality.** Which leg crosses in front for "Western mount, back entry" versus "Eastern mount, front entry". The model stores twist as `'left' | 'right'` leg-over; the mapping table is in `src/core` and marked as needing confirmation.
+2. **Wrap convention wording.** Whether the `ccw`/`cw` viewing convention above matches how the user explains it to friends. Only UI text depends on this; internally wrap is defined by the mount it produces (rule 1).
+3. **Purl technique presets.** Which named purl techniques the user wants listed, and their descriptions.
