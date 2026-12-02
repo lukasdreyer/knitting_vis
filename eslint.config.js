@@ -46,7 +46,7 @@ const DOM_GLOBALS = [
 ].map((name) => ({ name, message: 'src/core and src/geometry must stay free of DOM access.' }));
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results']),
+  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results', '.claude']),
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
