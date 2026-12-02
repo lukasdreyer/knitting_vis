@@ -1,9 +1,9 @@
 // How the camera presets frame the knitting in the app. Pure.
 //
-// The renderer's own fit (`Renderer.setCamera`) frames everything in the scene's bounds,
-// including the working yarn, which leads far away from the needles; the loops, which are what
-// the app is about, then fill only a third of the picture. Here the box is the loops and the
-// needle tips, and the working yarn may leave the picture.
+// The renderer's own fit (`Renderer.setCamera`) leaves the loops, which are what the app is
+// about, small: a quarter to a half of the width of the picture in the app's layouts. Here
+// the box that is framed is the loops and the needle tips; the working yarn, which leads away
+// from the needles, may leave the picture.
 
 import type { Vec3, YarnScene } from '../geometry';
 import { fitCamera } from '../render3d';
@@ -14,7 +14,7 @@ import type { CameraPreset, CameraState } from '../render3d';
  * corners of the box are empty, so the knitting can be larger.
  */
 const ZOOM: Readonly<Record<CameraPreset, number>> = {
-  threeQuarter: 1.2,
+  threeQuarter: 1.1,
   front: 1,
   top: 1,
   needleAxis: 1,

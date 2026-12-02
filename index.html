@@ -9,6 +9,17 @@
     />
     <meta name="color-scheme" content="light dark" />
     <title>Knitting in 3D</title>
+    <style>
+      /* Background before the script has run, so that a dark system does not flash white. */
+      html {
+        background: #f7f5f0;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #1c1e22;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
