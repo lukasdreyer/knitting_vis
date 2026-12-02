@@ -337,17 +337,15 @@ input {
   margin-bottom: 0.25rem;
 }
 
+/* Options share a row while they fit; long labels (German) wrap to a second row. */
 .segmented {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
-.segmented--wrap {
-  flex-wrap: wrap;
-}
-
 .segmented__option {
-  flex: 1 1 0;
+  flex: 1 1 6.5rem;
   position: relative;
   display: grid;
   cursor: pointer;
@@ -831,7 +829,7 @@ input {
     bottom: 0;
     z-index: 20;
     height: auto;
-    max-height: 58dvh;
+    max-height: 52dvh;
     border-top: 1px solid var(--border-strong);
     border-radius: 14px 14px 0 0;
     background: var(--surface);
@@ -840,6 +838,16 @@ input {
 
   .controls[data-open] .controls__sheet {
     display: flex;
+  }
+
+  /* While the sheet is open, the upper half of the screen shows what the settings change:
+     the main status line and the 3D view. Everything else steps aside. */
+  .app:has(.controls[data-open]) :is(.header__actions, .panel__head, .status__detail) {
+    display: none;
+  }
+
+  .app:has(.controls[data-open]) .panel__stage {
+    grid-template-rows: minmax(12rem, 30vh) auto;
   }
 }
 

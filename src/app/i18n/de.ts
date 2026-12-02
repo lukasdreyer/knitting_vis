@@ -54,6 +54,7 @@ export const de: Dictionary = {
   'locale.de': 'Deutsch',
   'locale.en': 'English',
 
+  'views.label': 'Ansichten',
   'panel.label': 'Ansicht {n}: {style}',
   'panel.single': 'Ansicht: {style}',
   'panel.canvas':

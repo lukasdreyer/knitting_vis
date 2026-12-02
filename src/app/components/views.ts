@@ -116,8 +116,16 @@ export function mountViews(container: HTMLElement, context: Context, init: Views
   const legendTitle = h('span', { class: 'legend__title' });
   const legendList = h('ul', { class: 'legend__list' });
   const legend = h('div', { class: 'legend' }, legendTitle, legendList);
-  const root = h('div', { class: 'views' }, panelsBox, legend);
+  const root = h('div', { class: 'views', role: 'group' }, panelsBox, legend);
   container.append(root);
+
+  /**
+   * In a low window this part scrolls (see app.css). A scrolling area must be reachable with
+   * the keyboard, so it takes the focus then, and only then.
+   */
+  const syncScrollable = (): void => {
+    setAttr(root, 'tabindex', root.scrollHeight > root.clientHeight + 1 ? '0' : null);
+  };
 
   let panels: Panel[] = [];
   let disposed = false;
@@ -392,6 +400,8 @@ export function mountViews(container: HTMLElement, context: Context, init: Views
     for (const panel of panels) drawPanel(panel, state, theme);
     applyCamera(state);
     drawLegend(state, theme);
+    setAttr(root, 'aria-label', t('views.label'));
+    syncScrollable();
   };
 
   const schedule = (): void => {
@@ -402,12 +412,14 @@ export function mountViews(container: HTMLElement, context: Context, init: Views
 
   draw();
   const unsubscribe = store.subscribe((state) => state, schedule);
+  const unobserve = observeResize(root, syncScrollable);
 
   return {
     refresh: schedule,
     dispose() {
       disposed = true;
       unsubscribe();
+      unobserve();
       for (const panel of panels) disposePanel(panel);
       panels = [];
       root.remove();

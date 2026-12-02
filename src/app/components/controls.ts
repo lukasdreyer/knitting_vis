@@ -279,11 +279,7 @@ function viewGroup({ store, t }: Context): Group {
       'div',
       { class: 'field field--group', role: 'group', 'aria-labelledby': cameraLabel.id },
       cameraLabel,
-      h(
-        'div',
-        { class: 'segmented segmented--wrap' },
-        ...cameraButtons.map((button) => button.element),
-      ),
+      h('div', { class: 'segmented' }, ...cameraButtons.map((button) => button.element)),
     ),
     render() {
       setText(cameraLabel, t('view.camera'));

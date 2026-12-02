@@ -19,6 +19,7 @@ export const en = {
   'locale.en': 'English',
 
   // ── views ──
+  'views.label': 'Views',
   'panel.label': 'View {n}: {style}',
   'panel.single': 'View: {style}',
   'panel.canvas': '3D view of the knitting, {style}. Drag to turn, pinch or scroll to zoom.',

@@ -1,15 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('app loads without console errors', async ({ page }) => {
-  const problems: string[] = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' || msg.type() === 'warning') problems.push(msg.text());
-  });
-  page.on('pageerror', (err) => problems.push(err.message));
+import { expectDrawn, openApp, panel, statusOf } from './support/app';
 
-  await page.goto('/');
+// Runs on the desktop and on the phone project.
 
-  await expect(page.getByRole('heading', { name: 'Knitting visualiser' })).toBeVisible();
+test('the app loads, draws the knitting and the browser has nothing to complain about', async ({
+  page,
+}) => {
+  const problems = await openApp(page);
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Knitting in 3D' })).toBeVisible();
+  await expect(statusOf(panel(page))).toContainText('Row 3, stitch 3: knit');
+  await expectDrawn(page, panel(page));
+  await expect(page.getByRole('img', { name: /^Cross-section: Western mount/ })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
