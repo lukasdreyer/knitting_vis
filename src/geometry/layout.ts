@@ -29,7 +29,11 @@ import {
   HEAD_ASPECT,
   INTERLOCK,
   LEG_SPLIT,
+  HELIX_MAX,
+  LIVE_SPREAD,
+  LIVE_SPREAD_MIN,
   PART_RISE,
+  PENDING_JUMP_RISE,
   NECK_FRACTION,
   NECK_MIN,
   ROUND_JUMP_DEPTH,
@@ -40,8 +44,13 @@ import {
   TWIST_SEPARATION,
   TWIST_NEAR,
   TWIST_SPREAD_RISE,
-  WORKING_CLEARANCE,
+  WORKING_EDGE,
+  WORKING_EDGE_CLEARANCE,
+  WORKING_FAR,
+  WORKING_OUT,
   WORKING_REACH,
+  WORKING_ROUND_EDGE,
+  WORKING_THROUGH,
   Z_AMPLITUDE,
 } from './constants';
 import type { Vec3, YarnPart } from './types';
@@ -62,6 +71,8 @@ export interface Dims {
   readonly yK: number;
   /** Radius of the yarn centre-line round a needle: (d_n + d_y) / 2. */
   readonly r: number;
+  /** Half-distance along the needle between the two legs of a live loop where they meet the needle. */
+  readonly bn: number;
 }
 
 export function fabricDims(w: number, h: number, r: number): Dims {
@@ -76,7 +87,10 @@ export function fabricDims(w: number, h: number, r: number): Dims {
   for (let i = 0; i < 4; i++) {
     yK = s - h + rise * Math.sqrt(Math.max(0, 1 - (legX(yK) / b1) ** 2));
   }
-  return { w, h, b1, b2, s, t, xK: legX(yK), yK, r };
+  const xK = legX(yK);
+  // Not so far apart that the helix over a thin needle would be steeper than the legs.
+  const bn = Math.max(LIVE_SPREAD_MIN, Math.min(Math.max(xK, LIVE_SPREAD * w), HELIX_MAX * r));
+  return { w, h, b1, b2, s, t, xK, yK, r, bn };
 }
 
 /** Everything the templates need to know about one loop. */
@@ -173,10 +187,14 @@ function tangents(dims: Dims, needleHeight: number, z: number) {
   return { alpha, length };
 }
 
-/** Yarn length of a live loop above the point where its legs part, without the x component. */
+/**
+ * Yarn length of a live loop above the point where its legs part: two straight legs that lean
+ * outwards from the neck spacing to the spacing on the needle, and a piece of helix between.
+ */
 export function upperLength(dims: Dims, needleHeight: number, z: number): number {
   const { alpha, length } = tangents(dims, needleHeight, z);
-  return dims.r * (2 * Math.PI - 2 * alpha) + 2 * length;
+  const lean = dims.bn - dims.xK;
+  return Math.hypot(dims.r * (2 * Math.PI - 2 * alpha), 2 * dims.bn) + 2 * Math.hypot(length, lean);
 }
 
 /** Height of the needle axis for a live loop of row line `y`. */
@@ -190,7 +208,7 @@ export interface NeedleHeights {
 }
 
 function emitLoop(path: Path, g: LoopGeom, dims: Dims, heights: NeedleHeights): void {
-  const { w, h, b1, b2, s, t, xK, yK, r } = dims;
+  const { w, h, b1, b2, s, t, xK, yK, r, bn } = dims;
   const { x: X, y: Y, faceBelow, faceOwn } = g;
   const id = g.loop.id;
   const a = Z_AMPLITUDE;
@@ -219,9 +237,12 @@ function emitLoop(path: Path, g: LoopGeom, dims: Dims, heights: NeedleHeights): 
 
   if (g.needle) {
     // Live loop. Both legs rise side by side past the parent's head, part a little above it
-    // and run as tangents to the needle; the yarn then lies on the needle over the top. The
-    // less slack, the lower the needle and the further the wrap reaches round (a full turn
-    // when the needle sits on the parting point). `front` is the side whose leg passes in front.
+    // and run as tangents to the needle, leaning outwards; the yarn then lies on the needle
+    // over the top, as a piece of a helix. The less slack, the lower the needle and the
+    // further the wrap reaches round (a full turn when the needle sits on the parting
+    // point). `front` is the side whose leg passes in front.
+    // The legs end, and the head begins, where the yarn is level with the needle axis: a leg
+    // is the strand in front of or behind the needle, the head the half turn over the top.
     const front = g.loop.mount === 'western' ? 1 : -1;
     const needleHeight = heights[g.needle];
     const yPart = Y - h + t + PART_RISE;
@@ -235,31 +256,42 @@ function emitLoop(path: Path, g: LoopGeom, dims: Dims, heights: NeedleHeights): 
     const psiBack = below + alpha - 2 * Math.PI;
     const psiIn = sideIn === front ? psiFront : psiBack;
     const psiOut = sideIn === front ? psiBack : psiFront;
-    const onNeedle = (psi: number, x: number) =>
-      path.push(x, yAxis + r * Math.cos(psi), r * Math.sin(psi));
+    const onNeedle = (psi: number) =>
+      path.push(
+        X + (sideIn + ((psi - psiIn) / (psiOut - psiIn)) * (sideOut - sideIn)) * bn,
+        yAxis + r * Math.cos(psi),
+        r * Math.sin(psi),
+      );
+    /** Control points on the needle from one angle to another, without the first. */
+    const arc = (from: number, to: number) => {
+      const steps = Math.ceil(Math.abs(to - from) / ARC_STEP - 1e-9);
+      for (let k = 1; k <= steps; k++) onNeedle(from + (k / steps) * (to - from));
+    };
     const between = (side: number, psi: number, fraction: number) =>
       path.push(
-        X + side * b2,
+        X + side * (xK + fraction * (bn - xK)),
         yPart + fraction * (yAxis + r * Math.cos(psi) - yPart),
         zPart + fraction * (r * Math.sin(psi) - zPart),
       );
-    const steps = Math.max(2, Math.ceil((2 * Math.PI - 2 * alpha) / ARC_STEP));
+    // Where the head begins and ends. A tangent can meet the needle a little above the level
+    // of the axis (very loose loop, parent's face on that side); then the head begins there.
+    const level = (psi: number) => Math.sign(psi) * Math.min(Math.abs(psi), Math.PI / 2);
+    const headIn = level(psiIn);
+    const headOut = level(psiOut);
 
     path.mark(id, legPart(sideIn));
-    path.push(X + sideIn * b2, yPart - PART_RISE, zPart);
+    path.push(X + sideIn * xK, Y + yK, zPart);
     if (length > 0.05) between(sideIn, psiIn, 0);
     if (length > LEG_SPLIT) between(sideIn, psiIn, 0.5);
-    onNeedle(psiIn, X + sideIn * b2);
+    onNeedle(psiIn);
+    arc(psiIn, headIn);
     path.mark(id, 'head');
-    for (let k = 1; k < steps; k++) {
-      const f = k / steps;
-      onNeedle(psiIn + f * (psiOut - psiIn), X + (sideIn + f * (sideOut - sideIn)) * b2);
-    }
-    onNeedle(psiOut, X + sideOut * b2);
+    arc(headIn, headOut);
     path.mark(id, legPart(sideOut));
+    arc(headOut, psiOut);
     if (length > LEG_SPLIT) between(sideOut, psiOut, 0.5);
     if (length > 0.05) between(sideOut, psiOut, 0);
-    path.push(X + sideOut * b2, yPart - PART_RISE, zPart);
+    path.push(X + sideOut * xK, Y + yK, zPart);
   } else if (g.twist !== 0) {
     // Twisted loop: the leg that starts at one neck ends at the opposite shoulder. The legs
     // leave the parent side by side, cross above its head and then spread to the shoulders.
@@ -400,35 +432,92 @@ export function buildPath(
     last = g;
   }
 
-  // Working yarn. In round mode, when a round has just been finished, the next stitch will be
-  // made at the other end of the strip, so the yarn first jumps there.
-  let start = sinkerEnd(last, dims, last.sigma);
-  path.push(...start);
-  const nextId = state.left[0];
-  const next = loops.find((g) => g.loop.id === nextId);
-  if (state.mode === 'round' && state.right.length === 0 && next && next !== last) {
-    path.mark(null, 'roundJump');
-    const to: Vec3 = [next.x - (last.sigma * w) / 2, next.y + h - dims.t, 0];
-    roundJump(start, last.sigma, to, last.sigma);
-    path.push(...to);
-    start = to;
-  }
-  path.mark(null, 'working');
+  // Working yarn.
   const side = state.workingYarn === 'front' ? 1 : -1;
   let top = -Infinity;
   for (const g of loops) {
     if (g.needle) top = Math.max(top, needleY(dims, g.y, heights[g.needle]));
   }
-  if (top === -Infinity) top = start[1] + 2 * dims.r;
-  const surface = dims.r - 0.5;
-  // First a little further the way the yarn was going while it starts to turn aside, then
-  // out past the needles and off to the knitter's right.
-  path.push(start[0] + last.sigma * 0.6, start[1] + 0.3, start[2] + side * 0.8);
-  const reach = WORKING_REACH * w;
-  const xs = [start[0] + (last.sigma > 0 ? 1.2 : -0.2), start[0] + reach / 2, start[0] + reach];
-  const ys = [start[1] + 1.1, top, top + dims.r + 2];
-  WORKING_CLEARANCE.forEach((clearance, k) => {
-    path.push(xs[k]!, ys[k]!, side * (surface + clearance));
-  });
+  /** The run off to the knitter's right, clear of everything on the needles, from `x` on. */
+  const away = (x: number) => {
+    const reach = WORKING_REACH * w;
+    path.push(x + reach / 2, top, side * (dims.r + WORKING_FAR[0]));
+    path.push(x + reach, top + dims.r + 2, side * (dims.r + WORKING_FAR[1]));
+  };
+
+  const nextId = state.left[0];
+  const next = loops.find((g) => g.loop.id === nextId);
+  if (state.mode === 'round' && state.right.length === 0 && next && next !== last) {
+    // A round has just been finished: the next stitch will be made at the other end of the
+    // strip, so the yarn first runs there behind the fabric. It does not turn in towards the
+    // fabric as a finished jump does; the working yarn goes on from beyond the edge.
+    const from = sinkerEnd(last, dims, last.sigma);
+    const sigma = last.sigma;
+    const radius = ROUND_JUMP_DEPTH / 2;
+    const z = -view * radius;
+    // It ends lower than a finished jump would (which rises a whole row), below the legs
+    // that reach round the needle there.
+    const yEnd = from[1] + PENDING_JUMP_RISE * h;
+    const xFrom = from[0] + sigma * ROUND_JUMP_MARGIN;
+    const xTo = next.x - (sigma * w) / 2 - sigma * ROUND_JUMP_MARGIN;
+    path.push(...from);
+    path.mark(null, 'roundJump');
+    path.push(xFrom + sigma * radius, from[1] + (yEnd - from[1]) / 6, z);
+    path.push(xFrom, from[1] + (yEnd - from[1]) / 3, 2 * z);
+    path.push(xTo, yEnd, 2 * z);
+    path.mark(null, 'working');
+    if (top === -Infinity) top = yEnd + 2 * dims.r;
+    let x = xTo;
+    if (side * z < 0) {
+      // Held on the other side of the work: round the edge of the fabric, well clear of it.
+      WORKING_ROUND_EDGE.forEach(([dx, dy, depth]) => {
+        path.push(xTo - sigma * dx, yEnd + dy, side * depth);
+      });
+      x = xTo - sigma * WORKING_ROUND_EDGE.at(-1)![0];
+    }
+    away(x);
+    return path;
+  }
+
+  // Otherwise the yarn leaves the last loop half-way down its outgoing sinker (the other half
+  // only exists once the next stitch is made) and peels off to the side it is held on.
+  const mid = path.points[path.points.length - 1]!;
+  const sigma = last.sigma;
+  const inward = loops.some((g) => Math.abs(g.x - (last.x + sigma * w)) < 1e-9);
+  // The sinker lies on the side of the fabric away from the parent's face.
+  const opposite = side * last.faceBelow > 0;
+  if (top === -Infinity) top = mid[1] + 2 * dims.r;
+  let x: number;
+  if (opposite && inward) {
+    // Held on the other side, with fabric ahead: down to the end of the sinker and through
+    // the gap between the columns there. The gap lies between the legs of the next live loop
+    // and the shoulder of the last loop's parent.
+    const end = sinkerEnd(last, dims, sigma);
+    const gap = (dims.b1 - dims.bn) / 2;
+    path.push(...end);
+    path.mark(null, 'working');
+    WORKING_THROUGH.forEach(([along, dx, dy, depth]) => {
+      path.push(end[0] + sigma * along * gap + dx, end[1] + dy, side * depth);
+    });
+    x = end[0] + WORKING_THROUGH.at(-1)![1];
+  } else {
+    path.mark(null, 'working');
+    // At an edge of the fabric and held on the other side: out past the edge first, which is
+    // half a yarn diameter beyond the shoulder of the loop below.
+    const steps = opposite ? WORKING_EDGE : WORKING_OUT;
+    const edge = opposite ? Math.abs(last.x + sigma * (dims.b1 + 0.5) - mid[0]) : 0;
+    // ... and under the shoulder of the loop below, which is this far above `mid`.
+    const shoulder = INTERLOCK - (1 - ARC_MID) * (dims.t - dims.s);
+    const drop = opposite ? Math.min(0, shoulder - WORKING_EDGE_CLEARANCE - steps[0]![2]) : 0;
+    steps.forEach(([along, dx, dy, depth]) => {
+      path.push(
+        mid[0] + sigma * (edge + along) + dx,
+        mid[1] + dy + drop,
+        depth === null ? mid[2] : side * depth,
+      );
+    });
+    x = mid[0] + sigma * (edge + steps.at(-1)![0]) + steps.at(-1)![1];
+  }
+  away(x);
   return path;
 }

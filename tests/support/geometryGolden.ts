@@ -11,9 +11,9 @@ export interface GeometryCase {
   readonly params: PhysicalParams;
 }
 
-const DEFAULT: PhysicalParams = { yarnDiameter: 2, needleDiameter: 4, tension: 0.5 };
+const DEFAULT: PhysicalParams = { yarnDiameter: 0.9, needleDiameter: 4, tension: 0.5 };
 /** Thick yarn on a thin needle. */
-const THICK: PhysicalParams = { yarnDiameter: 4, needleDiameter: 3, tension: 0.5 };
+const THICK: PhysicalParams = { yarnDiameter: 1.4, needleDiameter: 3, tension: 0.5 };
 /** Three rows of six stitches above the foundation, in the middle of the fourth row. */
 const SHAPE = { stitches: 6, rows: 3, done: 3 };
 

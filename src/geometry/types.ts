@@ -21,7 +21,10 @@ export interface PhysicalParams {
  * - `leadingLeg` / `trailingLeg`: the two legs of a loop. The leading leg is the one on the
  *   knitter's right (+x) where it meets the head, on either needle and in the fabric, so
  *   "leading leg in front of the needle" is equivalent to Western mount everywhere in a scene.
- * - `head`: for a live loop the arc in contact with the needle, otherwise the top arc.
+ * - `head`: for a live loop the half turn over the top of the needle, from where the yarn is
+ *   level with the needle axis in front to where it is level with it behind; otherwise the
+ *   top arc. The legs of a live loop therefore include the yarn that lies against the lower
+ *   half of the needle.
  * - `sinker`: the half of the connection to the neighbouring loop that belongs to this loop
  *   (also the yarn tail of the first loop and the selvedge turn at the end of a flat row).
  * - `working`: the working yarn leaving the last made loop.

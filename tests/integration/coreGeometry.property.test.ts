@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { createState, run } from '../../src/core';
-import { buildScene, measureMount } from '../../src/geometry';
+import { buildScene, DEFAULT_PARAMS, measureMount } from '../../src/geometry';
 import { knitState } from '../support/arbitraries';
 import { SCENARIOS } from '../support/fixtures';
 import { physicalParams } from '../support/geometryArbitraries';
@@ -51,7 +51,7 @@ describe('teaching scenarios', () => {
     // Stop mid-row so that both needles hold loops.
     const steps = scenario.steps - Math.floor(scenario.config.stitches / 2);
     const state = run(createState(scenario.config), scenario.style, scenario.pattern, steps);
-    const scene = buildScene(state, { yarnDiameter: 2, needleDiameter: 4, tension: 0.5 });
+    const scene = buildScene(state, DEFAULT_PARAMS);
 
     it(`${scenario.name}: every live loop measures as the mount the model says`, () => {
       const live = [...state.left, ...state.right];

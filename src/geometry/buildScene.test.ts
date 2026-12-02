@@ -14,7 +14,7 @@ import {
   westernStocking,
 } from '../../tests/support/geometryStates';
 import { buildScene } from './buildScene';
-import { OVERLAP_TOLERANCE, TIP_GAP } from './constants';
+import { K_WALE, OVERLAP_TOLERANCE, ROUND_JUMP_MARGIN, TIP_GAP } from './constants';
 import { measureMount, minClearance, yarnLength } from './measure';
 import { DEFAULT_PARAMS, stitchMetrics } from './metrics';
 import type { PhysicalParams, YarnPart, YarnScene } from './types';
@@ -88,9 +88,11 @@ describe('buildScene: layout', () => {
   });
 
   it('reports the yarn radius and no warnings for the default parameters', () => {
-    expect(scene.yarn.radius).toBe(1);
+    expect(scene.yarn.radius).toBe(DEFAULT_PARAMS.yarnDiameter / 2);
     expect(scene.warnings).toEqual([]);
-    expect(minClearance(scene)).toBeGreaterThanOrEqual(2 * (1 - OVERLAP_TOLERANCE));
+    expect(minClearance(scene)).toBeGreaterThanOrEqual(
+      DEFAULT_PARAMS.yarnDiameter * (1 - OVERLAP_TOLERANCE),
+    );
   });
 
   it('ends with the working yarn, behind the work or in front of it as the state says', () => {
@@ -168,10 +170,15 @@ describe('buildScene: round mode', () => {
       DEFAULT_PARAMS,
     );
     expect(parts(scene).slice(-2)).toEqual(['roundJump', 'working']);
-    // The working yarn then starts at the tips, where the next stitch will be made.
+    // The working yarn then starts behind the work, just beyond the edge of the fabric at
+    // the tips, where the next stitch will be made.
     const working = scene.yarn.spans.at(-1)!;
-    const gap = (scene.needles[0]!.tip[0] + scene.needles[1]!.tip[0]) / 2;
-    expect(scene.yarn.points[working.start]![0]).toBeCloseTo(gap, 6);
+    const d = DEFAULT_PARAMS.yarnDiameter;
+    const edge = scene.loops.get(4)!.center[0] + stitchMetrics(DEFAULT_PARAMS).stitchWidth / 2;
+    const start = scene.yarn.points[working.start]!;
+    expect(start[0]).toBeCloseTo(edge + ROUND_JUMP_MARGIN * d, 6);
+    expect(start[2]).toBeLessThan(-2 * d);
+    expect(start[1]).toBeLessThan(scene.needles[0]!.tip[1] - DEFAULT_PARAMS.needleDiameter / 2);
   });
 
   it('has no round jump in flat knitting', () => {
@@ -187,9 +194,27 @@ describe('buildScene: tension', () => {
     return scene.needles[0]!.tip[1] - parent.center[1];
   };
 
-  it('loose loops hang further below the needle than tight ones', () => {
-    expect(needleAbove(0)).toBeGreaterThan(needleAbove(0.5) + 1);
-    expect(needleAbove(0.5)).toBeGreaterThan(needleAbove(1) + 1);
+  it('loose loops hang further below the needle than tight ones, by more than a yarn diameter per half of the tension range', () => {
+    const d = DEFAULT_PARAMS.yarnDiameter;
+    expect(needleAbove(0)).toBeGreaterThan(needleAbove(0.5) + d);
+    expect(needleAbove(0.5)).toBeGreaterThan(needleAbove(1) + d);
+  });
+
+  it('at full tension the needle rests on the row below: less than two yarn diameters of free leg', () => {
+    const params = { ...DEFAULT_PARAMS, tension: 1 };
+    const scene = buildScene(state, params);
+    const d = params.yarnDiameter;
+    // From the top of the head of the parent loop to the underside of the yarn on the needle.
+    const parentHead = scene.yarn.spans.find(
+      (s) => s.loopId === state.loops.get(state.left[0]!)!.parent && s.part === 'head',
+    )!;
+    let top = -Infinity;
+    for (let i = parentHead.start; i <= parentHead.end; i++) {
+      top = Math.max(top, scene.yarn.points[i]![1]);
+    }
+    const wrapBottom = scene.needles[0]!.tip[1] - (params.needleDiameter + d) / 2;
+    expect(wrapBottom - top).toBeGreaterThan(0.9 * d);
+    expect(wrapBottom - top).toBeLessThan(2 * d);
   });
 
   it('a live loop in the middle of a row is as long as the stitch length to within 1 %', () => {
@@ -231,7 +256,7 @@ describe('buildScene: warnings', () => {
   it('warns "clamped" when the yarn is too thick for the stitch length and the fabric is jammed', () => {
     const params = { yarnDiameter: 4, needleDiameter: 3, tension: 1 };
     const { stitchWidth, stitchLength } = stitchMetrics(params);
-    expect(stitchWidth).toBeGreaterThan(stitchLength / 4);
+    expect(stitchWidth).toBeGreaterThan(stitchLength / K_WALE);
     expect(codes(buildScene(state, params))).toContain('clamped');
   });
 

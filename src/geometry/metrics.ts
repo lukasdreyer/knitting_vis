@@ -12,8 +12,29 @@ import {
 } from './constants';
 import type { PhysicalParams, StitchMetrics } from './types';
 
+/** A standard yarn weight with the needle it is usually knitted on. */
+export interface YarnWeight {
+  readonly name: 'fingering' | 'dk' | 'worsted' | 'bulky';
+  /** Effective diameter of the yarn in mm: that of the compressed yarn, as the tube is drawn. */
+  readonly yarnDiameter: number;
+  /** Diameter of the usual needle in mm. */
+  readonly needleDiameter: number;
+}
+
+/**
+ * Presets that reproduce the standard gauges at tension 0.5; the table with the gauges is in
+ * docs/domain/knitting-model.md ("Physical parameters") and in metrics.test.ts.
+ */
+export const YARN_WEIGHTS: readonly YarnWeight[] = [
+  { name: 'fingering', yarnDiameter: 0.65, needleDiameter: 3 },
+  { name: 'dk', yarnDiameter: 0.9, needleDiameter: 4 },
+  { name: 'worsted', yarnDiameter: 1.1, needleDiameter: 5 },
+  { name: 'bulky', yarnDiameter: 1.3, needleDiameter: 6.5 },
+];
+
+/** DK yarn on a 4 mm needle at medium tension. */
 export const DEFAULT_PARAMS: PhysicalParams = {
-  yarnDiameter: 2,
+  yarnDiameter: 0.9,
   needleDiameter: 4,
   tension: 0.5,
 };

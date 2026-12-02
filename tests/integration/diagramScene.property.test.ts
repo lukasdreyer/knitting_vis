@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createState, leadingSide, mountFor, run } from '../../src/core';
 import { buildDiagramModel } from '../../src/diagram';
-import { buildScene } from '../../src/geometry';
+import { buildScene, DEFAULT_PARAMS } from '../../src/geometry';
 import { knitState } from '../support/arbitraries';
 import {
   arrowSenseOnScreen,
@@ -103,7 +103,7 @@ describe('teaching scenarios', () => {
     // Stop mid-row so that both needles hold loops.
     const steps = scenario.steps - Math.floor(scenario.config.stitches / 2);
     const state = run(createState(scenario.config), scenario.style, scenario.pattern, steps);
-    const scene = buildScene(state, { yarnDiameter: 2, needleDiameter: 4, tension: 0.5 });
+    const scene = buildScene(state, DEFAULT_PARAMS);
 
     it(`${scenario.name}: every live loop is drawn with the mount the model says`, () => {
       const live = liveLoops(state);

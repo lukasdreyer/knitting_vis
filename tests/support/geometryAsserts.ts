@@ -21,6 +21,12 @@ import { MAX_STEP, OVERLAP_TOLERANCE } from '../../src/geometry/constants';
 export const MAX_TURN = 0.5;
 /** Relative tolerance of the yarn length of a live loop against the stitch length. */
 export const LIVE_LENGTH_TOLERANCE = 0.03;
+/**
+ * What the loop made last may be shorter than the stitch length, in stitch widths. The working
+ * yarn leaves it half-way down its outgoing sinker, so a quarter of the link to the next loop
+ * (0.985 stitch widths) is missing, and a little more where the yarn turns aside.
+ */
+export const LAST_LOOP_SHORTFALL = 0.3;
 /** Relative tolerance of the wrap radius at the top of a live loop. */
 export const WRAP_RADIUS_TOLERANCE = 0.01;
 
@@ -241,7 +247,8 @@ export function assertScaling(state: KnitState, params: PhysicalParams, k: numbe
 /**
  * Length of live loops: unless the layout was clamped, every live loop is as long as the
  * stitch length within LIVE_LENGTH_TOLERANCE. A loop at the end of a flat row also carries
- * half of the turn round the selvedge, which may add up to one row height per turn.
+ * half of the turn round the selvedge, which may add up to one row height per turn. The loop
+ * made last may be shorter by LAST_LOOP_SHORTFALL stitch widths.
  */
 export function assertLiveLoopLength(
   state: KnitState,
@@ -249,7 +256,7 @@ export function assertLiveLoopLength(
   scene = buildScene(state, params),
 ): void {
   if (scene.warnings.some((w) => w.code === 'clamped')) return;
-  const { stitchLength, rowHeight } = stitchMetrics(params);
+  const { stitchLength, stitchWidth, rowHeight } = stitchMetrics(params);
   const order = state.yarnOrder;
   for (const id of liveIds(state)) {
     const i = order.indexOf(id);
@@ -261,7 +268,10 @@ export function assertLiveLoopLength(
           ).length
         : 0;
     const length = yarnLength(scene, id);
-    expect(length, `loop ${id}`).toBeGreaterThanOrEqual(stitchLength * (1 - LIVE_LENGTH_TOLERANCE));
+    const shortfall = i === order.length - 1 ? LAST_LOOP_SHORTFALL * stitchWidth : 0;
+    expect(length, `loop ${id}`).toBeGreaterThanOrEqual(
+      stitchLength * (1 - LIVE_LENGTH_TOLERANCE) - shortfall,
+    );
     expect(length, `loop ${id}`).toBeLessThanOrEqual(
       stitchLength * (1 + LIVE_LENGTH_TOLERANCE) + turns * rowHeight,
     );

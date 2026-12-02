@@ -5,6 +5,7 @@ import {
   CHORD_TOLERANCE,
   K_COURSE,
   K_WALE,
+  LINK_LENGTH,
   MAX_STEP,
   NEEDLE_EXTRA_STITCHES,
   NEEDLE_REST,
@@ -60,13 +61,22 @@ function solveNeedleHeights(
   if (!loops.some((g) => g.needle)) return { heights: trialHeights, feasible: true };
 
   const trial = buildPath(state, loops, dims, trialHeights);
-  const range = new Map<LoopId, { start: number; end: number }>();
+  const range = new Map<LoopId, { start: number; end: number; lastSpan: number }>();
   for (const span of controlSpans(trial)) {
     if (span.loopId === null) continue;
     const r = range.get(span.loopId);
-    if (r) r.end = span.end;
-    else range.set(span.loopId, { start: span.start, end: span.end });
+    if (r) {
+      r.end = span.end;
+      r.lastSpan = span.end - span.start;
+    } else {
+      range.set(span.loopId, { start: span.start, end: span.end, lastSpan: 0 });
+    }
   }
+  // The loop made last usually lacks the second half of its outgoing sinker, because the
+  // working yarn leaves it half-way down: a quarter of the link to the next loop. It is
+  // counted as if it were complete, so that it does not pull the needle down for the others.
+  const lastLoop = loops[loops.length - 1]!;
+  const missing = range.get(lastLoop.loop.id)!.lastSpan === 1 ? (LINK_LENGTH * dims.w) / 4 : 0;
 
   let feasible = true;
   const solve = (id: 'left' | 'right'): number | null => {
@@ -77,7 +87,11 @@ function solveNeedleHeights(
     for (const g of live) {
       const { start, end } = range.get(g.loop.id)!;
       const length = polylineLength(sampleCatmullRom(trial.points, SAMPLING, start, end).points);
-      belows.push(length - upperLength(dims, trialHeight, Z_AMPLITUDE * g.faceBelow));
+      belows.push(
+        length -
+          upperLength(dims, trialHeight, Z_AMPLITUDE * g.faceBelow) +
+          (g === lastLoop ? missing : 0),
+      );
       if (g.faceBelow !== 0) withParent++;
     }
     // The median, so that the longer loops at a selvedge do not shorten all the others.
