@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Plans 01–05 are done as of 2026-12-02: tooling, core knitting model, yarn geometry, 3D renderer and cross-section diagram, with cross-component tests in `tests/integration/`. The app itself is still a placeholder page; the renderer can be seen on the test page `e2e/fixtures/render.html`. Next is plan 06. Plans 04 and 05 each end with an "As built" section listing where the code differs from the plan; read it before using their APIs. Update this section as plans land.
+Plans 01–06 are done as of 2026-12-02: tooling, core knitting model, yarn geometry, 3D renderer, cross-section diagram and the app (controls, stepper, compare view, share links, German and English). Next is plan 08 (lessons). Plans 04–06 differ from their plan text in places: plans 04 and 05 end with an "As built" section, and for the app the code in `src/app/state.ts` and `src/app/url.ts` is the reference. Update this section as plans land.
+
+Waiting on the user, who is the knitting expert: review of the German terms listed at the top of `src/app/i18n/de.ts`, and the open questions at the end of the domain document.
 
 Known geometry limits (see the plan 03 section "Known limits"): yarn diameter means the effective (compressed) diameter and the fabric gauge matches real knitting, but the stitch length is about 1.5 times too long and the fabric looks like chain mail because the yarn is a rigid tube; twisted loops whose face differs from their parent's always report `overlap`; the first loop sits close to the needle tip; and the golden files are not yet approved by a human. The 30 fps criterion of the renderer is unverified because this machine has no GPU.
 
@@ -51,6 +53,7 @@ npm run check                # typecheck + lint + format check + tests with cove
 npm test                     # all Vitest tests once
 npm run test:watch
 npm run e2e                  # build + Playwright (needs `npx playwright install chromium` once)
+E2E_PORT=4405 npm run e2e    # use a private port if another preview server may be running
 npm run test:golden:update   # rewrite geometry golden files (deliberate geometry changes only)
 npm run e2e:update           # rewrite screenshots (baselines must come from CI, not a local GPU)
 ```
