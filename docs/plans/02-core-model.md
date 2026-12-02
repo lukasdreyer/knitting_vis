@@ -10,7 +10,7 @@ The types and functions under `src/core` in [00-overview.md](00-overview.md#cont
 
 ```ts
 const STYLES: Record<'western' | 'eastern' | 'combination' | 'westernCrossed' | 'easternCrossed', Style>
-const PATTERNS: Record<'stockinette' | 'garter' | 'rib1x1' | 'rib2x2' | 'seed', (mode: 'flat' | 'round') => Pattern>
+const PATTERNS: Record<'stockinette' | 'garter' | 'rib1x1' | 'rib2x2' | 'seed', (mode: 'flat' | 'round', stitches: number) => Pattern>  // stitch count: WS rows are met from the other edge
 leadingSide(mount: Mount): Entry                    // western → 'front', eastern → 'back'
 twistFor(mount: Mount, entry: Entry): Twist         // rule 2 + chirality table
 summarize(state: KnitState): { twisted: number; open: number; byRow: ... }  // for UI and tests

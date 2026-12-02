@@ -9,6 +9,14 @@ This is the single source of truth for knitting terms and rules in this reposito
 - Cast-on is abstracted: a foundation row of loops with a configurable mount. Bind-off is not modelled.
 - Flat knitting (work is turned after each row) and knitting in the round (never turned).
 
+### Working direction and the foundation row
+
+- Columns of the fabric are counted on the RS from left to right. A right-handed knitter works an RS row (and every round) from the fabric's right edge to its left, so the first stitch of an RS row is in the highest column. A WS row runs the other way across the fabric.
+- A new loop is in the same column as the loop it was pulled through.
+- Flat: the working yarn leaves the foundation row at the loop that is worked first. The yarn therefore runs through the foundation row in the opposite direction to row 1, like through any two consecutive rows.
+- Round: the foundation row is joined into a ring. The yarn runs through it in the same direction as through every round, and each round starts in the same column.
+- In the round the RS always faces the knitter.
+
 ## Coordinate system and units
 
 - Units are millimetres.
@@ -77,10 +85,18 @@ Purl techniques (standard Continental purl, Norwegian purl, Russian/"lazy" purl,
 
 These are the scenarios the lessons in [../plans/08-lessons.md](../plans/08-lessons.md) are built on, and they double as acceptance tests for the core.
 
+All scenarios assume a Western-mounted cast-on. "Twists" always refers to rule 2: a loop twists at the moment it is _worked_, so a twisted row is one row below the row whose technique caused it.
+
 - Western, flat stocking stitch: nothing twists.
 - Combination, flat stocking stitch: nothing twists, mounts alternate by row.
-- Purl with `cw` wrap but knit the next row through the `front` (a Western knitter who picked up an Eastern purl): every knit-row loop twists; purl-row loops do not. Fabric shows alternating twisted rows.
-- Combination in the round, stocking stitch: only knit stitches occur, so nothing twists. Combination in the round with purl rounds (garter, ribbing) and a fixed `front` purl entry: the purl loops twist.
+- Purl with `cw` wrap but knit the next row through the `front` (a Western knitter who picked up an Eastern purl; purl entry `front`): every loop _made by a purl row_ twists when the following knit row works it; loops made by knit rows stay open. Fabric shows alternating twisted rows. The foundation row is also worked by a knit row but stays open, because it is Western-mounted.
+- Combination in the round, stocking stitch: only knit stitches occur, so nothing twists.
+- Combination in the round with a fixed `front` purl entry (knit `leading`/`ccw`, purl `front`/`cw`), 1×1 ribbing: the loops in the purl columns twist, because each purl works a loop that the purl below it made with a `cw` wrap. The exception is the first purl round, which works the Western cast-on.
+- The same style in the round in garter stitch: **nothing twists.** Every purl round works loops made by a knit round, which are Western-mounted, and `front` is their leading leg. (An earlier version of this document claimed that the purl loops twist in garter as well; running the three rules shows they do not. In general a fixed `front` purl only twists where a purl is worked on top of a loop that a purl made: purl columns of ribbing, or reverse stocking stitch in the round.)
+
+The built-in patterns are defined by the fabric they produce, so that flat and round knitting give the same faces on the RS: stocking stitch is knit on RS rows and purl on WS rows when flat, knit every round in the round; garter is knit every row when flat, alternating knit and purl rounds in the round.
+
+The style table above likewise assumes that the cast-on has the mount the style itself produces (for Combination either mount works, since it reads the mount). With the other cast-on mount the foundation row alone deviates: Western style on an Eastern cast-on twists the foundation row and nothing else.
 
 ## Physical parameters
 
@@ -104,6 +120,6 @@ Combinations that cannot exist (for example a yarn so thick that neighbouring lo
 
 These do not block implementation; each is isolated behind one function and one test table.
 
-1. **Twist chirality.** Which leg crosses in front for "Western mount, back entry" versus "Eastern mount, front entry". The model stores twist as `'left' | 'right'` leg-over; the mapping table is in `src/core` and marked as needing confirmation.
+1. **Twist chirality.** Which leg crosses in front for "Western mount, back entry" versus "Eastern mount, front entry". The model stores twist as `'left' | 'right'` leg-over; the mapping table is in `src/core` and marked as needing confirmation. Current default, **unconfirmed**: Western mount entered through the back → `'left'`; Eastern mount entered through the front → `'right'` (`TWIST_CHIRALITY` in `src/core/rules.ts`). The model assumes the chirality depends only on mount and entry, not on knit versus purl or on the facing side; the swatch should confirm that too.
 2. **Wrap convention wording.** Whether the `ccw`/`cw` viewing convention above matches how the user explains it to friends. Only UI text depends on this; internally wrap is defined by the mount it produces (rule 1).
 3. **Purl technique presets.** Which named purl techniques the user wants listed, and their descriptions.
