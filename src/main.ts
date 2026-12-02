@@ -1,6 +1,8 @@
-const app = document.querySelector<HTMLElement>('#app');
-if (!app) throw new Error('Missing #app element');
+import './app/app.css';
+import { mountApp } from './app';
+import { createRenderer } from './render3d';
 
-const heading = document.createElement('h1');
-heading.textContent = 'Knitting visualiser';
-app.append(heading);
+const root = document.querySelector<HTMLElement>('#app');
+if (!root) throw new Error('Missing #app element');
+
+mountApp(root, { createRenderer });
