@@ -5,6 +5,8 @@ import fc from 'fast-check';
 import { STYLES } from '../../core';
 import type { Style, StyleHalf } from '../../core';
 import type { CameraState } from '../../render3d';
+import { LESSONS } from '../lessons';
+import type { LessonPosition } from '../lessons';
 import {
   CAMERA_PRESETS,
   ENTRIES,
@@ -52,6 +54,16 @@ const cameraState = (): fc.Arbitrary<CameraState> =>
     cutAtLeftTip: fc.boolean(),
   });
 
+/** No lesson, or any step of any lesson. */
+const lessonPosition = (): fc.Arbitrary<LessonPosition | null> =>
+  fc.option(
+    fc
+      .constantFrom(...LESSONS)
+      .chain((lesson) =>
+        fc.record({ id: fc.constant(lesson.id), step: fc.nat(lesson.steps.length - 1) }),
+      ),
+  );
+
 /** Any state the app can be in. */
 export const appState = (): fc.Arbitrary<AppState> =>
   fc
@@ -73,6 +85,7 @@ export const appState = (): fc.Arbitrary<AppState> =>
       camera: fc.constantFrom(...CAMERA_PRESETS, 'free' as const),
       linkCameras: fc.boolean(),
       poses: fc.tuple(cameraState(), cameraState()),
+      lesson: lessonPosition(),
       locale: fc.constantFrom(...LOCALES),
       playing: fc.boolean(),
       speed: fc.constantFrom(...SPEEDS),

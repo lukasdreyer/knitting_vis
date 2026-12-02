@@ -8,6 +8,9 @@ import { DEFAULT_PARAMS, PARAM_RANGES, YARN_WEIGHTS } from '../geometry';
 import type { PhysicalParams, Vec3, YarnWeight } from '../geometry';
 import type { Theme } from '../palette';
 import type { CameraPreset, CameraState, ViewOptions } from '../render3d';
+// Not from './lessons' (the index): that also has the code that builds on this file.
+import { LESSONS } from './lessons/lessons';
+import type { LessonPosition } from './lessons/types';
 
 export type Locale = 'de' | 'en';
 export type StyleId = StyleName | 'custom';
@@ -47,6 +50,8 @@ export interface AppState {
   /** The needle follows the yarn weight until the user moves the needle slider. */
   readonly needleAuto: boolean;
   readonly view: ViewState;
+  /** The lesson step whose text is shown; null outside the lessons. */
+  readonly lesson: LessonPosition | null;
   // Not part of a shared link:
   readonly locale: Locale;
   readonly playing: boolean;
@@ -111,6 +116,7 @@ export const DEFAULT_STATE: AppState = {
     linkCameras: true,
     freeCameras: [],
   },
+  lesson: null,
   locale: 'en',
   playing: false,
   speed: 1,
@@ -208,6 +214,18 @@ function cameraState(value: unknown): CameraState | null {
   };
 }
 
+/** A known lesson and one of its steps; `null` stays, anything else invalid gives `fallback`. */
+function lessonPosition(value: unknown, fallback: LessonPosition | null): LessonPosition | null {
+  if (value === null) return null;
+  if (!isRecord(value)) return fallback;
+  const lesson = LESSONS.find((candidate) => candidate.id === value['id']);
+  if (!lesson) return fallback;
+  return {
+    id: lesson.id,
+    step: clamp(Math.round(finite(value['step'], 0)), 0, lesson.steps.length - 1),
+  };
+}
+
 /**
  * A valid `AppState` from any value: every field that is missing or invalid gets its default,
  * numbers are brought into range. Never throws.
@@ -273,6 +291,7 @@ export function normalize(input: unknown, defaults: AppState = DEFAULT_STATE): A
       linkCameras: bool(rawView['linkCameras'], defaults.view.linkCameras),
       freeCameras: camera === 'free' && hasPoses ? freeCameras : [],
     },
+    lesson: lessonPosition(raw['lesson'], defaults.lesson),
     locale: oneOf(LOCALES, raw['locale'], defaults.locale),
     playing: bool(raw['playing'], defaults.playing),
     speed: oneOf(SPEEDS, raw['speed'], defaults.speed),

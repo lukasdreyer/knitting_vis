@@ -1,6 +1,21 @@
 // AppState ⇄ URL hash, so that a configuration can be sent to a friend as a link.
 //
-// Format, version 1:  #v1=<token>_<token>_…   Every token is one key letter and a value, and
+// The hash has up to three parts, joined with `&`:
+//
+//   #v1=<tokens>                        a view, outside the lessons
+//   #lesson=<id>&step=<n>               step n (counted from 1) of a lesson, as the lesson
+//                                       shows it
+//   #lesson=<id>&step=<n>&v1=<tokens>   that step's text with a view that the user changed
+//                                       (stepped on, moved a slider, turned the camera)
+//
+// With a lesson and a view, the view is shown as the link says and the lesson only decides
+// which text is open; tokens missing from the view come from the lesson step. The short
+// lesson form is written exactly when the view is the step's own, so a copied link always
+// shows what the sender saw. An unknown lesson id is ignored (the view, if any, is shown
+// without a lesson); a step that is not a number gives step 1, a step beyond the lesson its
+// last step.
+//
+// View, version 1:  v1=<token>_<token>_…   Every token is one key letter and a value, and
 // only uses characters that survive being pasted into chats and mails: A–Z a–z 0–9 . , -
 //
 //   p<style>-<mount>  one per panel. style: w e c wx ex (built-in) or u + four letters for
@@ -21,7 +36,8 @@
 
 import type { StyleHalf } from '../core';
 import type { CameraState } from '../render3d';
-import { normalize, styleId } from './state';
+import { lessonState } from './lessons/position';
+import { DEFAULT_STATE, normalize, styleId } from './state';
 import type { AppState, CameraChoice, Highlight, PanelConfig, StyleId, ThemeChoice } from './state';
 
 export const URL_VERSION = 'v1';
@@ -85,8 +101,8 @@ function encodeCamera(camera: CameraState): string {
   return `v${PROJECTION[camera.projection]}${flag(camera.cutAtLeftTip)},${numbers.join(',')}`;
 }
 
-/** The hash for a state, without the leading `#`. */
-export function encodeState(state: AppState): string {
+/** The `v1=…` part of the hash: everything of a state that a link carries, but the lesson. */
+export function encodeView(state: AppState): string {
   const { params, view } = state;
   const tokens = [
     ...state.panels.map(encodePanel),
@@ -140,10 +156,32 @@ const decodeNumber = (value: string): number | undefined =>
 const decodeFlag = (value: string): boolean | undefined =>
   value === '1' ? true : value === '0' ? false : undefined;
 
+/** The hash for a state, without the leading `#`. */
+export function encodeState(state: AppState): string {
+  const view = encodeView(state);
+  if (!state.lesson) return view;
+  const lesson = `lesson=${state.lesson.id}&step=${String(state.lesson.step + 1)}`;
+  // What `decodeState` makes of the short form must be this very view.
+  return encodeView(lessonState(state.lesson, DEFAULT_STATE)) === view
+    ? lesson
+    : `${lesson}&${view}`;
+}
+
+/**
+ * Whether the view is the one the current lesson step set up, apart from what belongs to the
+ * user (language, playback, speed, theme).
+ */
+export function atLessonStep(state: AppState): boolean {
+  return (
+    state.lesson !== null && encodeView(lessonState(state.lesson, state)) === encodeView(state)
+  );
+}
+
 /**
  * The state a hash stands for (with or without the leading `#`). What the hash does not say,
- * including language and playback, comes from `defaults`; an unknown version or garbage
- * gives `defaults` itself, normalised.
+ * including language and playback, comes from `defaults` (or, with a lesson, from the lesson
+ * step); an unknown version or garbage gives `defaults` itself, normalised and without a
+ * lesson: whether a lesson is open is always decided by the link.
  */
 export function decodeState(hash: string, defaults: AppState): AppState {
   let text = hash.startsWith('#') ? hash.slice(1) : hash;
@@ -153,15 +191,33 @@ export function decodeState(hash: string, defaults: AppState): AppState {
   } catch {
     // Not valid percent-encoding: read it as it is.
   }
-  const prefix = `${URL_VERSION}=`;
-  if (!text.startsWith(prefix)) return normalize(defaults);
+  let lessonId: string | undefined;
+  let stepText = '';
+  let viewText: string | undefined;
+  for (const part of text.split('&')) {
+    const cut = part.indexOf('=');
+    const key = part.slice(0, Math.max(0, cut));
+    const value = part.slice(cut + 1);
+    if (key === 'lesson') lessonId = value;
+    else if (key === 'step') stepText = value;
+    else if (key === URL_VERSION) viewText = value;
+  }
+  // A link decides whether a lesson is open; `lessonState` drops a lesson that does not exist.
+  const base =
+    lessonId === undefined
+      ? normalize({ ...defaults, lesson: null })
+      : lessonState(
+          { id: lessonId, step: /^\d+$/.test(stepText) ? Number(stepText) - 1 : 0 },
+          defaults,
+        );
+  if (viewText === undefined) return base;
 
   const panels: unknown[] = [];
   const freeCameras: unknown[] = [];
   const params: Record<string, unknown> = {};
   const view: Record<string, unknown> = { freeCameras };
   const state: Record<string, unknown> = { panels, params, view };
-  for (const token of text.slice(prefix.length).split('_')) {
+  for (const token of viewText.split('_')) {
     const value = token.slice(1);
     switch (token[0]) {
       case 'p':
@@ -217,10 +273,11 @@ export function decodeState(hash: string, defaults: AppState): AppState {
   return normalize(
     {
       ...state,
-      locale: defaults.locale,
-      playing: defaults.playing,
-      speed: defaults.speed,
+      lesson: base.lesson,
+      locale: base.locale,
+      playing: base.playing,
+      speed: base.speed,
     },
-    defaults,
+    base,
   );
 }

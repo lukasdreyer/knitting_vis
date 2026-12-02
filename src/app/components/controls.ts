@@ -37,6 +37,7 @@ import {
   sliderField,
 } from './fields';
 import type { Field } from './fields';
+import { lessonSelectField } from './lessons';
 
 const OTHER_YARN = 'other';
 
@@ -366,7 +367,9 @@ export function mountControls(container: HTMLElement, context: Context): Dispose
     }),
   ];
 
-  const shared = [fabricGroup(context), yarnGroup(context), viewGroup(context)];
+  // The lessons come first: they set everything below them.
+  const lessons = group(() => t('lessons.title'), [lessonSelectField(context)]);
+  const shared = [lessons, fabricGroup(context), yarnGroup(context), viewGroup(context)];
   let styles: Group[] = [];
   const buildStyles = (): void => {
     for (const style of styles) {
@@ -374,7 +377,7 @@ export function mountControls(container: HTMLElement, context: Context): Dispose
       style.element.remove();
     }
     styles = store.get().panels.map((_, index) => styleGroup(context, index));
-    body.prepend(...styles.map((style) => style.element));
+    lessons.element.after(...styles.map((style) => style.element));
   };
   body.append(...shared.map((part) => part.element));
   buildStyles();

@@ -72,7 +72,9 @@ describe('style', () => {
 
   it('compare view has one style group per panel, and each changes its own panel', () => {
     const { root, store } = mount(COMPARE);
-    expect(texts(root, '.group__title').slice(0, 2)).toEqual([
+    // The first group is the list of lessons.
+    expect(texts(root, '.group__title').slice(0, 3)).toEqual([
+      'Lessons',
       'Knitting style, view 1',
       'Knitting style, view 2',
     ]);
@@ -86,7 +88,7 @@ describe('style', () => {
 
   it('follows the number of panels', () => {
     const { root, store } = mount();
-    expect(texts(root, '.group__title')[0]).toBe('Knitting style');
+    expect(texts(root, '.group__title')[1]).toBe('Knitting style');
     store.set(COMPARE);
     expect(
       texts(root, '.group__title').filter((title) => title.startsWith('Knitting')),
@@ -246,6 +248,7 @@ describe('sheet, language, disposal', () => {
     const { root, store } = mount();
     store.set({ locale: 'de' });
     expect(texts(root, '.group__title')).toEqual([
+      'Lektionen',
       'Strickweise',
       'Gestrick',
       'Garn und Nadel',

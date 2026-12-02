@@ -27,7 +27,10 @@ describe('URL hash', () => {
   it('a link only uses characters that survive being pasted into a chat', () => {
     fc.assert(
       fc.property(appState(), (state) => {
-        expect(encodeState(state)).toMatch(/^v1=[A-Za-z0-9.,_-]+$/);
+        // A view, a lesson step, or a lesson step with a view.
+        expect(encodeState(state)).toMatch(
+          /^(v1=[A-Za-z0-9.,_-]+|lesson=[a-z-]+&step=\d+(&v1=[A-Za-z0-9.,_-]+)?)$/,
+        );
       }),
     );
   });
@@ -67,7 +70,12 @@ describe('URL hash', () => {
           const truncated = hash.slice(0, cut % (hash.length + 1));
           const position = at % (hash.length + 1);
           const damaged = hash.slice(0, position) + junk + hash.slice(position + 1);
-          for (const text of [truncated, damaged, `v1=${junk}_${hash.slice(3)}`]) {
+          for (const text of [
+            truncated,
+            damaged,
+            `v1=${junk}_${hash.slice(3)}`,
+            `lesson=${junk}&step=${junk}&${hash}`,
+          ]) {
             const decoded = decodeState(text, DEFAULT_STATE);
             expect(normalize(decoded)).toEqual(decoded);
           }

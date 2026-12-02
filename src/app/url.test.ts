@@ -4,7 +4,93 @@ import { STYLES } from '../core';
 import { DEFAULT_STATE } from './state';
 import type { AppState } from './state';
 import { POSE } from './testing/fakeRenderer';
-import { decodeState, encodeState } from './url';
+import { lessonState } from './lessons';
+import { atLessonStep, decodeState, encodeState } from './url';
+
+describe('lesson links', () => {
+  const german: AppState = { ...DEFAULT_STATE, locale: 'de', speed: 2 };
+  const step = lessonState({ id: 'twist', step: 1 }, german);
+
+  it('a lesson step as the lesson shows it has a link of its own', () => {
+    expect(encodeState(step)).toBe('lesson=twist&step=2');
+    expect(decodeState('#lesson=twist&step=2', german)).toEqual(step);
+  });
+
+  it('a changed view inside a lesson is written out after the lesson step', () => {
+    const changed: AppState = {
+      ...step,
+      stepIndex: 20,
+      params: { ...step.params, tension: 0.8 },
+    };
+    const hash = encodeState(changed);
+    expect(hash).toBe(
+      'lesson=twist&step=2&v1=pufafc-w_fst_mf_n8_i20_y0.9_d4_t0.8_a1_ht_ea_g0_l1_cq',
+    );
+    expect(decodeState(hash, german)).toEqual(changed);
+  });
+
+  it('a theme chosen by the user counts as a change of the view', () => {
+    const dark: AppState = { ...step, view: { ...step.view, theme: 'dark' } };
+    expect(encodeState(dark)).toMatch(/^lesson=twist&step=2&v1=.*_ed_/);
+    expect(decodeState(encodeState(dark), german)).toEqual(dark);
+  });
+
+  it('with a lesson and a view, the view wins and missing tokens come from the lesson step', () => {
+    const state = decodeState('#lesson=twist&step=2&v1=i30_hm', german);
+    expect(state).toEqual({ ...step, stepIndex: 30, view: { ...step.view, highlight: 'mount' } });
+    // The order of the parts does not matter.
+    expect(decodeState('#v1=i30_hm&step=2&lesson=twist', german)).toEqual(state);
+  });
+
+  it('a link without a lesson closes the lesson', () => {
+    const inLesson: AppState = { ...german, lesson: { id: 'twist', step: 1 } };
+    expect(decodeState('#v1=i5', inLesson)).toEqual({ ...german, stepIndex: 5 });
+    expect(decodeState('', inLesson)).toEqual(german);
+  });
+
+  it.each([
+    ['#lesson=nope&step=2', german],
+    ['#lesson=&step=1', german],
+    ['#lesson', german],
+    ['#lesson=nope&step=2&v1=i5', { ...german, stepIndex: 5 }],
+    ['#step=2', german],
+    ['#step=2&v1=i5', { ...german, stepIndex: 5 }],
+  ])('an unknown lesson is ignored: %s', (hash, expected) => {
+    expect(decodeState(hash, german)).toEqual(expected);
+  });
+
+  it.each([
+    ['#lesson=twist', 0],
+    ['#lesson=twist&step=', 0],
+    ['#lesson=twist&step=abc', 0],
+    ['#lesson=twist&step=-3', 0],
+    ['#lesson=twist&step=1.5', 0],
+    ['#lesson=twist&step=0', 0],
+    ['#lesson=twist&step=1', 0],
+    ['#lesson=twist&step=4', 3],
+    ['#lesson=twist&step=5', 3],
+    ['#lesson=twist&step=99999999999999999999', 3],
+    ['#lesson%3Dtwist%26step%3D3', 2],
+  ])('an invalid step falls back to a step that exists: %s', (hash, index) => {
+    expect(decodeState(hash, german)).toEqual(lessonState({ id: 'twist', step: index }, german));
+  });
+
+  it('atLessonStep tells whether the view is still the one of the step', () => {
+    expect(atLessonStep(DEFAULT_STATE)).toBe(false);
+    expect(atLessonStep(step)).toBe(true);
+    expect(atLessonStep({ ...step, stepIndex: step.stepIndex + 1 })).toBe(false);
+    // Language, speed, playback and theme are the user's.
+    expect(
+      atLessonStep({
+        ...step,
+        locale: 'en',
+        speed: 4,
+        playing: true,
+        view: { ...step.view, theme: 'dark' },
+      }),
+    ).toBe(true);
+  });
+});
 
 describe('encodeState', () => {
   it('writes the default state as a short, readable hash', () => {

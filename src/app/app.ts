@@ -6,6 +6,7 @@ import type { Renderer, RendererInit } from '../render3d';
 import { createContext } from './components/context';
 import { mountControls } from './components/controls';
 import { mountHeader } from './components/header';
+import { mountLessonCard } from './components/lessons';
 import { mountStepper } from './components/stepper';
 import { mountViews } from './components/views';
 import { createDerived } from './derived';
@@ -83,6 +84,7 @@ export function mountApp(root: HTMLElement, init: AppInit, win: Window = window)
 
   offs.push(mountHeader(shell, context, { copyLink }));
   shell.append(main);
+  offs.push(mountLessonCard(main, context));
   const views = mountViews(main, context, {
     derived: createDerived(),
     createRenderer: init.createRenderer,

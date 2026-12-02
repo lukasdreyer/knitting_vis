@@ -93,6 +93,30 @@ describe('normalize', () => {
     expect(normalize({ view: text }).view.camera).toBe('threeQuarter');
   });
 
+  it('keeps a lesson that exists and brings its step into the lesson', () => {
+    expect(normalize({ lesson: { id: 'wrap', step: 1 } }).lesson).toEqual({ id: 'wrap', step: 1 });
+    expect(normalize({ lesson: { id: 'wrap', step: 99 } }).lesson).toEqual({ id: 'wrap', step: 2 });
+    expect(normalize({ lesson: { id: 'wrap', step: -1 } }).lesson).toEqual({ id: 'wrap', step: 0 });
+    expect(normalize({ lesson: { id: 'wrap', step: 1.4 } }).lesson).toEqual({
+      id: 'wrap',
+      step: 1,
+    });
+    expect(normalize({ lesson: { id: 'wrap' } }).lesson).toEqual({ id: 'wrap', step: 0 });
+    expect(normalize({ lesson: { id: 'wrap', step: 'x' } }).lesson).toEqual({
+      id: 'wrap',
+      step: 0,
+    });
+  });
+
+  it('an unknown lesson gives the default, and no lesson stays no lesson', () => {
+    const inLesson = { ...DEFAULT_STATE, lesson: { id: 'twist', step: 2 } };
+    expect(normalize({ lesson: { id: 'nope', step: 1 } }).lesson).toBeNull();
+    expect(normalize({ lesson: 'wrap' }).lesson).toBeNull();
+    expect(normalize({ lesson: { id: 'nope' } }, inLesson).lesson).toEqual(inLesson.lesson);
+    expect(normalize({}, inLesson).lesson).toEqual(inLesson.lesson);
+    expect(normalize({ lesson: null }, inLesson).lesson).toBeNull();
+  });
+
   it('drops stored poses while a preset is chosen', () => {
     expect(normalize({ view: { camera: 'top', freeCameras: [POSE] } }).view.freeCameras).toEqual(
       [],

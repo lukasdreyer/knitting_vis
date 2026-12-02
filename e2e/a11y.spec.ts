@@ -32,6 +32,32 @@ test('compare view with a custom style and a note', async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`lesson open, ${theme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    // A step with two views and a part of the page pointed out.
+    await openApp(page, '#lesson=mount&step=3');
+    await expect(page.getByRole('region', { name: /^Lesson 1 of 6/ })).toBeVisible();
+    await expectDrawn(page, panel(page, 2));
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    expect(await violations(page)).toEqual([]);
+  });
+}
+
+test('lesson with a note and the settings pointed out', async ({ page, isMobile }) => {
+  await openApp(page, '#lesson=yarn&step=3');
+  await expect(page.getByText(/do not fit together/)).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await activate(page, page.getByRole('button', { name: 'Next step' }));
+  await expect(page.getByText('Look at the settings.')).toBeVisible();
+  if (isMobile) {
+    await activate(page, page.getByRole('button', { name: 'Settings', exact: true }));
+    await expect(page.getByRole('slider', { name: 'Tension' })).toBeVisible();
+  }
+  expect(await violations(page)).toEqual([]);
+});
+
 test('settings sheet open on the phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the sheet exists only on narrow screens');
   await openApp(page);

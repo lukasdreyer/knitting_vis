@@ -168,6 +168,81 @@ export const en = {
   'view.theme.light': 'Light',
   'view.theme.dark': 'Dark',
 
+  // ── lessons: the card ──
+  'lessons.title': 'Lessons',
+  'lessons.label': 'Lesson',
+  'lessons.none': 'Choose a lesson…',
+  'lessons.option': '{n}. {title}',
+  'lessons.heading': 'Lesson {n} of {count}: {title}',
+  'lessons.step': 'Step {n} of {count}',
+  'lessons.back': 'Previous step',
+  'lessons.next': 'Next step',
+  'lessons.nextLesson': 'Next lesson',
+  'lessons.reset': 'Show this step again',
+  'lessons.leave': 'Leave lesson',
+  'lessons.focus.view': 'Look at the 3D view.',
+  'lessons.focus.diagram': 'Look at the cross-section.',
+  'lessons.focus.controls': 'Look at the settings.',
+
+  // ── lessons: titles and step texts ──
+  // Every statement of fact here has a claim in src/app/lessons/lessons.ts, which
+  // lessons.test.ts checks against the model. Change text and claim together.
+  'lesson.mount.title': 'What is a mount?',
+  'lesson.mount.s1':
+    'Every loop on the needle has two legs that run down into the fabric. The leg nearer the tip of the left needle, on your right, is the leading leg; it is the coloured one. Here every leading leg lies in front of the needle. That is the Western mount.',
+  'lesson.mount.s2':
+    'The same loops, seen along the needle from its tip. The cross-section shows the loop that will be worked next: its leading leg comes down in front of the needle, its trailing leg behind.',
+  'lesson.mount.s3':
+    'View 2 has the same cast-on with the loops the other way round: the leading leg lies behind the needle. That is the Eastern mount. The mount of a loop matters once the loop is worked; the next lessons show how.',
+
+  'lesson.wrap.title': 'The wrap decides the next row',
+  'lesson.wrap.s1':
+    'Two knitters have knitted the same first row. Both took the yarn counter-clockwise round the needle (seen from the tip of the right needle), and all their loops have the leading leg in front. The next row is a purl row, and they purl differently.',
+  'lesson.wrap.s2':
+    'One purl stitch each. Both went into the front leg of the old loop; only the wrap differs. View 1: counter-clockwise, and the new loop has its leading leg in front. View 2: clockwise, and the new loop has its leading leg behind.',
+  'lesson.wrap.s3':
+    'The purl row is done. Nothing is twisted in either view, and the fabric is the same. But the loops now waiting on the needle are mounted differently: leading leg in front in view 1, behind in view 2. The wrap of this row decides how the next row finds its loops.',
+
+  'lesson.twist.title': 'Why did my stitches twist?',
+  'lesson.twist.s1':
+    'This knitter purls with a clockwise wrap, so after the purl row every loop has its leading leg behind the needle. The next row is knitted as always: through the front leg. For these loops the front leg is the trailing leg.',
+  'lesson.twist.s2':
+    'One knit stitch through the front leg, and the loop it went through is twisted: its legs cross at the base. Step on stitch by stitch (→) and watch the loops of the purl row twist one after the other.',
+  'lesson.twist.s3':
+    'Five rows are done. Every loop made by a purl row is twisted, and every loop made by a knit row is open: the fabric has a twisted row every other row. The cast-on row stayed open, because its loops had the leading leg in front.',
+  'lesson.twist.s4':
+    'The way out: keep the purl, but knit through the leading leg, wherever it is. After a clockwise purl row that is the back leg. The mounts on the needle are as before, and nothing is twisted. In the settings, the knit stitch now goes into the leading leg.',
+
+  'lesson.fabric.title': 'Three ways to the same fabric',
+  'lesson.fabric.s1':
+    'Western knitting in view 1, Eastern in view 2, a few stitches into a knit row. On the needles one is the mirror of the other: leading legs in front in view 1, behind in view 2. The Western knitter goes into the front leg and wraps counter-clockwise; the Eastern knitter goes into the back leg and wraps clockwise.',
+  'lesson.fabric.s2':
+    'Now look at the fabric below the needles: it is the same in both views, and no loop is twisted.',
+  'lesson.fabric.s3':
+    'Combination knitting in view 2 mixes the two: knit stitches are wrapped counter-clockwise, purl stitches clockwise. In stocking stitch the mounts therefore change from row to row, and the knitter goes into whichever leg is leading. Again nothing is twisted, and the fabric is the same as the Western one in view 1.',
+
+  'lesson.round.title': 'In the round',
+  'lesson.round.s1':
+    'In the round the right side always faces you, and stocking stitch is knit stitches only. A Combination knitter then never makes a purl with its clockwise wrap: every loop has the leading leg in front, and nothing twists.',
+  'lesson.round.s2':
+    'Ribbing in the round: every other stitch is a purl, round after round on top of each other. On the needle the mounts now alternate from stitch to stitch: leading leg in front where a knit stitch made the loop, behind where a purl made it. A Combination knitter goes into whichever leg is leading, and nothing twists.',
+  'lesson.round.s3':
+    'This knitter wraps like a Combination knitter but always purls through the front leg. Each purl now meets a loop that a clockwise purl made, with its leading leg behind, and goes into its trailing leg. The purl ribs twist; the knit ribs stay open. Only the first round is spared: it works the cast-on.',
+  'lesson.round.s4':
+    'The same knitter in garter stitch in the round: nothing twists. Every purl round works loops that a knit round made, and those have the leading leg in front. Always purling through the front leg only twists a loop where a purl is worked into a loop that a purl made.',
+
+  'lesson.yarn.title': 'Yarn, needle, tension',
+  'lesson.yarn.s1':
+    'The starting point: DK yarn on a 4 mm needle at medium tension. The yarn is drawn as thick as it lies squeezed in the fabric, much thinner than the strand looks in your hand. Keep in mind that this model draws a stiff tube: the loops are rounder and more open than real ones, more chain mail than wool.',
+  'lesson.yarn.s2':
+    'The same yarn on an 8 mm needle. Every loop has to reach round the needle, so the stitches are wider and the rows taller. The view zooms out to keep everything in the picture; that is why the yarn looks thinner here.',
+  'lesson.yarn.s3':
+    'A 2.5 mm needle is too thin for this yarn: the stitches cannot get narrower than the yarn allows. The app says so in a note below the view and draws the loops at the nearest size that works. This is what “yarn too thick for this needle” looks like in this model.',
+  'lesson.yarn.s4':
+    'Back on the 4 mm needle, at the loosest tension: every loop is a fifth longer than at the tightest setting, so the stitches are wider and the rows taller.',
+  'lesson.yarn.s5':
+    'The tightest tension: the loops are as short as this model lets them be. The difference from loose is modest in the picture. The stiff tube of the model cannot be squeezed or bent sharply, so the picture cannot show how firm tightly knitted fabric is.',
+
   // ── cross-section diagram (keys from src/diagram) ──
   'diagram.title.western': 'Cross-section: Western mount',
   'diagram.title.eastern': 'Cross-section: Eastern mount',

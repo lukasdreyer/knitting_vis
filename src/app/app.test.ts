@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { initialState, mountApp } from './app';
 import type { App } from './app';
+import { lessonState } from './lessons';
 import { DEFAULT_STATE } from './state';
 import { button, choose, control, press, texts } from './testing/dom';
 import { createFakeRenderers } from './testing/fakeRenderer';
@@ -180,6 +181,61 @@ describe('mountApp', () => {
     press(' ');
     vi.advanceTimersByTime(1000);
     expect(started.store.get()).toMatchObject({ stepIndex: 21, playing: true });
+  });
+
+  it('a lesson link opens that step of the lesson', () => {
+    const { app: started, root } = start('#lesson=twist&step=3');
+    expect(started.store.get()).toEqual(lessonState({ id: 'twist', step: 2 }, DEFAULT_STATE));
+    expect(texts(root, '.lesson h2')).toEqual(['Lesson 3 of 6: Why did my stitches twist?']);
+    expect(texts(root, '.lesson__count')).toEqual(['Step 3 of 4']);
+    expect(texts(root, '.panel__summary')[0]).toMatch(/^Twisted: 16 of 40 worked loops/);
+    // The card comes before the views it talks about.
+    const main = root.querySelector('main')!;
+    expect([...main.children].map((child) => child.className)).toEqual([
+      'lesson',
+      'views',
+      'stepper',
+    ]);
+  });
+
+  it('a lesson link that does not exist opens the app as usual', () => {
+    const { app: started, root } = start('#lesson=nope&step=3');
+    expect(started.store.get()).toEqual(DEFAULT_STATE);
+    expect(texts(root, '.lesson h2')).toEqual([]);
+  });
+
+  it('the address follows the lesson: short for a step, with the view once it is changed', () => {
+    const { app: started, root } = start();
+    choose(control(root, 'Lesson'), 'wrap');
+    button(root, 'Next step').click();
+    vi.advanceTimersByTime(100);
+    expect(window.location.hash).toBe('#lesson=wrap&step=2');
+
+    button(root, 'One stitch forward').click();
+    vi.advanceTimersByTime(100);
+    expect(window.location.hash).toMatch(/^#lesson=wrap&step=2&v1=pw-w_pufafc-w_.*_i10_/);
+    expect(decodeState(window.location.hash, DEFAULT_STATE)).toEqual(started.store.get());
+
+    button(root, 'Leave lesson').click();
+    vi.advanceTimersByTime(100);
+    expect(window.location.hash).toMatch(/^#v1=pw-w_pufafc-w_.*_i10_/);
+    expect(started.store.get().stepIndex).toBe(10);
+  });
+
+  it('a pasted lesson link opens the lesson, a pasted view link closes it', () => {
+    const { app: started, root } = start();
+    window.location.hash = '#lesson=round&step=2';
+    window.dispatchEvent(new Event('hashchange'));
+    flush();
+    expect(started.store.get().lesson).toEqual({ id: 'round', step: 1 });
+    expect(texts(root, '.lesson__count')).toEqual(['Step 2 of 4']);
+    expect(root.querySelector('.app')!.hasAttribute('data-lesson-focus')).toBe(false);
+
+    window.location.hash = '#v1=pe-e_i3';
+    window.dispatchEvent(new Event('hashchange'));
+    flush();
+    expect(started.store.get()).toMatchObject({ lesson: null, stepIndex: 3 });
+    expect(texts(root, '.lesson h2')).toEqual([]);
   });
 
   it('dispose removes the page and stops everything', () => {

@@ -197,6 +197,82 @@ input {
   padding: 0.75rem 1rem;
 }
 
+/* ── lesson card ───────────────────────────────────────────────────────────── */
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.35rem 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.lesson__head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.lesson__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lesson__count {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson__body {
+  max-width: 46rem;
+}
+
+.lesson__hint {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lesson__buttons {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.4rem;
+}
+
+/* The part of the page a lesson step is about. */
+.app[data-lesson-focus='view'] .panel__view,
+.app[data-lesson-focus='diagram'] .panel__figure,
+.app[data-lesson-focus='controls'] .controls__body {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.app[data-lesson-focus='diagram'] .panel__figure {
+  padding: 0.4rem;
+}
+
+/* Where the cross-section is below the 3D view (narrow panels, phones), a step about the
+   cross-section shows it first, so that it is in sight next to the text. */
+@container (max-width: 45.99rem) {
+  .app[data-lesson-focus='diagram'] .views .panel__stage {
+    grid-template-rows: auto minmax(13rem, 1fr);
+  }
+
+  .app[data-lesson-focus='diagram'] .views .panel__figure {
+    grid-row: 1;
+  }
+
+  .app[data-lesson-focus='diagram'] .views .panel__view {
+    grid-row: 2;
+  }
+}
+
 /* ── controls shared ───────────────────────────────────────────────────────── */
 
 .button,
@@ -745,6 +821,20 @@ input {
   .header__actions {
     flex: 1 1 100%;
     flex-wrap: nowrap;
+  }
+
+  .lesson {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.5rem 0.6rem;
+  }
+
+  .lesson__buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lesson__buttons .button {
+    padding-inline: 0.4rem;
+    line-height: 1.15;
   }
 
   .header__actions .button {
