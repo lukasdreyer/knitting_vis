@@ -24,7 +24,7 @@ Put each assertion at the lowest layer that can express it. Knitting truths are 
 Built as part of plan 02/03, used everywhere:
 
 - `arbitraries.ts`: fast-check generators for `Mount`, `StitchOp`, `Style` (built-in and random custom), `Pattern` (built-in and random lookup-table patterns), `PhysicalParams` within ranges, and `knitState()` which produces reachable states by running `core`. One additional `handBuiltState()` generator makes states _not_ via `core` (random mounts per loop) so geometry is also tested on states no built-in style reaches.
-- `fixtures.ts`: the named teaching scenarios from the domain document as ready-made `(config, style, pattern, steps)` tuples. Core tests, geometry goldens, visual tests and lessons all use these same names.
+- `fixtures.ts`: the named teaching scenarios from the domain document as ready-made `(config, style, pattern, steps)` tuples. Core tests, geometry goldens, visual tests and lessons all use these same names. Since plan 08 the definitions are in `src/core/scenarios.ts` (the lessons need them at run time) and `fixtures.ts` re-exports them.
 - `geometryAsserts.ts`: reusable checks (continuity, clearance, span tiling).
 
 ## Property-test rules
