@@ -150,10 +150,15 @@ How this differs from real knitting, and why:
 
 Combinations that cannot exist (for example a yarn so thick that neighbouring loops would overlap at the chosen tension) are not errors. The geometry reports a warning and clamps to the nearest feasible layout. With the default yarn that happens on needles of 3 mm and below at medium tension, which is how the app shows "needle too small for this yarn".
 
-## Open questions to confirm with a real swatch
+## Decisions accepted by the user
 
-These do not block implementation; each is isolated behind one function and one test table.
+These were the open questions of this document. The user, who is the knitting expert, reviewed them on 2026-12-02 and accepted all of them as they stand. Each is still isolated behind one function and one test table, should it need to change.
 
-1. **Twist chirality.** Which leg crosses in front for "Western mount, back entry" versus "Eastern mount, front entry". The model stores twist as `'left' | 'right'` leg-over; the mapping table is in `src/core` and marked as needing confirmation. Current default, **unconfirmed**: Western mount entered through the back → `'left'`; Eastern mount entered through the front → `'right'` (`TWIST_CHIRALITY` in `src/core/rules.ts`). The model assumes the chirality depends only on mount and entry, not on knit versus purl or on the facing side; the swatch should confirm that too.
-2. **Wrap convention wording.** Whether the `ccw`/`cw` viewing convention above matches how the user explains it to friends. Only UI text depends on this; internally wrap is defined by the mount it produces (rule 1).
-3. **Purl technique presets.** Which named purl techniques the user wants listed, and their descriptions.
+1. **Twist chirality: accepted by the user on 2026-12-02, default kept.** Which leg crosses in front for "Western mount, back entry" versus "Eastern mount, front entry". The model stores twist as `'left' | 'right'` leg-over. Western mount entered through the back → `'left'`; Eastern mount entered through the front → `'right'` (`TWIST_CHIRALITY` in `src/core/rules.ts`). The model assumes the chirality depends only on mount and entry, not on knit versus purl or on the facing side; that assumption is accepted with it.
+2. **Wrap convention wording: accepted by the user on 2026-12-02.** The `ccw`/`cw` viewing convention above (seen looking at the tip of the right needle, tip pointing at the viewer) is how the UI text explains it. Only UI text depends on this; internally wrap is defined by the mount it produces (rule 1).
+3. **Purl technique presets: accepted by the user on 2026-12-02 as they stand.** No named purl techniques are listed; the purl half of a style is chosen as an entry and a wrap direction (built-in styles or "Custom").
+4. **Garter stitch in the round: correction accepted by the user on 2026-12-02.** With a fixed `front` purl entry nothing twists in garter stitch in the round (see "Teaching scenarios" above), contrary to an earlier version of this document.
+
+## Open questions
+
+None at present. The lesson texts of plan 08 state only what this document states; they are listed for the user's review in the "As built" section of [../plans/08-lessons.md](../plans/08-lessons.md).

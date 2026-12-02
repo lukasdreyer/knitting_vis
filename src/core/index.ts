@@ -10,3 +10,11 @@ export type { PatternFactory, PatternName } from './patterns';
 export { run, step } from './run';
 export { summarize } from './summarize';
 export type { RowSummary, Summary } from './summarize';
+export {
+  COMBINATION_FRONT_PURL,
+  EASTERN_PURL_WESTERN_KNIT,
+  SCENARIOS,
+  SCENARIO_ROWS,
+  SCENARIO_STITCHES,
+} from './scenarios';
+export type { Scenario, ScenarioName } from './scenarios';

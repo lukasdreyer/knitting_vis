@@ -98,8 +98,8 @@ export const combinationStocking = (shape: Shape): KnitState =>
 
 /**
  * Purl wrapped clockwise, next row knitted through the front: the Eastern-mounted loops made
- * by purl rows twist when they are worked. Which leg ends up on top is an open question in
- * the domain document; 'left' is used here.
+ * by purl rows twist when they are worked. Which leg ends up on top is `TWIST_CHIRALITY` in
+ * src/core (accepted decision 1 of the domain document); this hand-built state uses 'left'.
  */
 export const twistedRowsStocking = (shape: Shape): KnitState =>
   handState({

@@ -1,40 +1,9 @@
 // Deutsche Texte. Gleiche Schlüssel wie en.ts (vom Typ `Dictionary` und einem Test erzwungen).
 
-// ════════════════════════════════════════════════════════════════════════════════════════
-// BITTE PRÜFEN: Strickvokabular, bei dem ich unsicher war
-// (to be reviewed by a German-speaking knitter; each line: term used here = English term)
-//
-//  1. „Maschenbein“ = leg of a loop. Alternativen: „Maschenglied“, „Maschenschenkel“.
-//     Verwendet in „führendes Maschenbein“ (leading leg), „folgendes Maschenbein“
-//     (trailing leg), „vorderes/hinteres Maschenbein“ (front/back leg, also front/back loop).
-//  2. „führendes Bein“ / „folgendes Bein“ = leading / trailing leg, Kurzform im Querschnitt
-//     (dort ist nur Platz für etwa 16 Zeichen).
-//  3. „Maschenlage“ = mount; „westliche/östliche Maschenlage“ = Western/Eastern mount.
-//     Alternativen: „Maschenorientierung“, „Maschensitz“.
-//  4. „verschränkt“ = twisted (Masche mit gekreuzten Beinen); „offen“ = open (not twisted).
-//     Alternative für offen: „unverschränkt“.
-//  5. „Faden … gewickelt“, „Wickelrichtung“ = wrap, wrap direction. Alternativen: „Faden
-//     umgelegt“, „Faden geholt“. („Umschlag“ bewusst vermieden: das ist der yarn-over.)
-//  6. „gegen den Uhrzeigersinn“ / „im Uhrzeigersinn“, „von der Spitze der rechten Nadel aus
-//     gesehen“ = wrap convention (offene Frage 2 im Fachdokument).
-//  7. „einstechen“, „Einstich“ = entry (where the right needle goes in).
-//  8. Strickweisen: „Westlich“, „Östlich (unverkreuzt)“, „Kombiniert“, „Westlich verkreuzt“,
-//     „Östlich verkreuzt“ = Western, Eastern (uncrossed), Combination, Western crossed,
-//     Eastern crossed. Unklar, ob „verkreuzt“ oder „verschränkt“ üblicher ist.
-//  9. „rechts gestrickt“ / „links gestrickt“ = knit / purl (rechte / linke Masche).
-// 10. Muster: „Glatt rechts“ (stocking stitch), „Kraus rechts“ (garter), „Rippen 1×1/2×2“
-//     (ribbing), „Perlmuster“ (seed stitch).
-// 11. „In Reihen (hin und zurück)“ / „In Runden“ = flat / in the round.
-// 12. „Anschlag“, „Anschlagmaschen“ = cast-on, cast-on loops.
-// 13. Garnstärken: „Sockengarn (Fingering)“, „DK“, „Worsted“, „Bulky (dick)“. Im Deutschen
-//     sind eher Lauflänge oder Nadelstärke üblich; die englischen Namen stehen auf vielen
-//     Banderolen.
-// 14. „Garnstärke“ für den Regler des effektiven Durchmessers; „Nadelstärke“ = needle size;
-//     „Fadenspannung“ (locker / fest) = tension.
-// 15. „Arbeitsfaden“ = working yarn; „Gestrick“ = fabric; „abgestrickte Maschen“ = worked
-//     loops; „alte Masche“ = the loop that was just worked.
-// 16. „Maschen“ als Bezeichnung der Maschenzahl (stitches).
-// ════════════════════════════════════════════════════════════════════════════════════════
+// The knitting vocabulary of this file (Maschenbein, Maschenlage, verschränkt, Wickelrichtung,
+// Einstich, the names of the styles, patterns and yarn weights, …) was reviewed and accepted
+// as it stands by the user, who is the knitting expert, on 2026-12-02.
+// Not yet reviewed: the lesson texts (keys `lesson.*`), added after that review.
 
 import type { Dictionary } from './en';
 

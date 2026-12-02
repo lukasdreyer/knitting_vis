@@ -31,7 +31,7 @@ describe('rule 2: entry versus mount decides twist of the old loop', () => {
   });
 });
 
-// CONFIRM WITH SWATCH: unconfirmed default, open question 1 of the domain document.
+// Accepted by the user on 2026-12-02 (accepted decision 1 of the domain document).
 // To flip the chirality, swap 'left' and 'right' here and in TWIST_CHIRALITY (rules.ts).
 describe('twist chirality', () => {
   it('Western mount entered through the back crosses left, Eastern through the front right', () => {
