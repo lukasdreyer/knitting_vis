@@ -38,6 +38,7 @@ Dependency rules, enforced by lint (plan 01):
 - `core` imports nothing from the project.
 - `geometry` imports only `core` types.
 - `render3d` and `diagram` import `geometry` and `core` types. Only `render3d` may import `three`.
+- `palette` (`src/palette`) is plain colour data shared by `render3d` and `diagram`. It imports nothing.
 - `app` may import everything. Nothing imports `app`.
 - `core` and `geometry` never touch `window`, `document` or `three`.
 

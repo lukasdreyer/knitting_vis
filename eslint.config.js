@@ -8,6 +8,7 @@ import tseslint from 'typescript-eslint';
 //   core      imports nothing from the project
 //   geometry  imports only core *types*
 //   render3d / diagram import geometry and core types; only render3d may import three
+//   palette   plain colour data shared by render3d and diagram; imports nothing
 //   app       may import everything; nothing imports app
 // Each layer lists the sibling directories it must not import from.
 
@@ -100,6 +101,16 @@ export default defineConfig(
       THREE,
       dirPattern(['render3d', 'app'], 'src/diagram may only import geometry and core types.'),
       typeOnly(['core']),
+    ],
+  ),
+  restrict(
+    ['src/palette/**'],
+    [
+      THREE,
+      dirPattern(
+        ['core', 'geometry', 'render3d', 'diagram', 'app'],
+        'src/palette is plain data and imports nothing from the project.',
+      ),
     ],
   ),
   restrict(['src/app/**', 'src/main.ts', 'tests/**', 'e2e/**'], [THREE]),
