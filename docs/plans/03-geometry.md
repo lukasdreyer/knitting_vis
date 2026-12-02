@@ -70,3 +70,13 @@ Follow [07-testing.md](07-testing.md). Required at minimum:
 - All tests exist and pass; coverage met; no imports except `src/core` types.
 - `buildScene` for 10 rows × 30 stitches takes under 16 ms on the development machine (add a benchmark with `vitest bench`, not a hard test).
 - A debug script (`npm run geometry:dump -- <case>`) writes a scene as JSON, and as OBJ or SVG projections (front and needle-axis view), so the shapes can be inspected before the renderer exists.
+
+## Known limits (after implementation, 2026-12-02)
+
+- **Gauge is about twice too loose.** Defaults (2 mm yarn, 4 mm needle) give a 12.7 mm stitch width where real fabric has about 5 mm. The yarn is modelled as a rigid tube and live loops sit one stitch width apart on the needle. Needs a tuning pass once the renderer exists and the result can be judged by eye.
+- **Twisted loops whose face differs from their parent's always overlap** (clearance 0.4–0.85 yarn diameters). Plain fabrics, including twisted stocking stitch and ribbing, do not.
+- **Needles are parallel**, not in a V as planned: a tilted rigid needle cannot hold equal-length loops over a flat fabric.
+- **`clamped` has three causes** the scene does not distinguish: parameter out of range, stitch size raised to the jamming limit, stitch too short to reach round the needle. With jam clamping, "yarn too thick" shows up as `clamped`, not `overlap`.
+- **Golden files** are built from hand-made states and are not approved by a human. The twisted-rows case uses twist `'left'`, while the core gives `'right'` for the same scenario; rebuild the cases from `tests/support/fixtures.ts` when the look is approved.
+- `buildScene` for 10 rows × 30 stitches averages 12.9 ms but exceeds 16 ms on some runs (p99 22 ms).
+- Benchmarks use the test context (`test('…', ({ bench }) => …)`), since Vitest 5 has no `bench` export; they live in `tests/bench/`.

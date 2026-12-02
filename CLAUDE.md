@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Plan 01 (scaffold and tooling) is done as of 2026-12-02: all commands below work, but `src/` holds only empty barrels and a placeholder page. Next are plans 02 and 03. Update this section as plans land.
+Plans 01–03 are done as of 2026-12-02: tooling, the core knitting model and the yarn geometry, with cross-component tests in `tests/integration/`. There is still no UI beyond a placeholder page. Next are plans 04 and 05. Update this section as plans land.
+
+Known geometry limits (see the plan 03 section "Known limits"): the fabric gauge is about twice too loose compared with real knitting, twisted loops whose face differs from their parent's always report `overlap`, and the golden files are not yet approved by a human.
 
 Node is installed through nvm (`~/.nvm`, version from `.nvmrc`). If `node` is not on `PATH` in a non-interactive shell, run `source ~/.nvm/nvm.sh` first.
 

@@ -92,15 +92,18 @@ run(state: KnitState, style: Style, pattern: Pattern, steps: number): KnitState
 type Vec3 = readonly [number, number, number];
 interface PhysicalParams { yarnDiameter: number; needleDiameter: number; tension: number }
 
-type YarnPart = 'leadingLeg' | 'trailingLeg' | 'head' | 'sinker' | 'working';
-interface YarnSpan { loopId: LoopId | null; part: YarnPart; start: number; end: number } // indices into points
+type YarnPart = 'leadingLeg' | 'trailingLeg' | 'head' | 'sinker' | 'working' | 'roundJump';
+// leadingLeg = the leg on the knitter's right (+x) at the head, on both needles and in the fabric.
+// start and end are inclusive indices into points; neighbouring spans share their boundary point.
+interface YarnSpan { loopId: LoopId | null; part: YarnPart; start: number; end: number }
 
 interface YarnScene {
   yarn: { points: readonly Vec3[]; radius: number; spans: readonly YarnSpan[] };
+  // direction: unit vector from the blunt end to the tip; the needle occupies tip − s·direction, s ∈ [0, length].
   needles: readonly { id: 'left' | 'right'; tip: Vec3; direction: Vec3; diameter: number; length: number }[];
   loops: ReadonlyMap<LoopId, { center: Vec3; onNeedle: 'left' | 'right' | null }>;
   bounds: { min: Vec3; max: Vec3 };
-  warnings: readonly { code: string; loopId?: LoopId }[];
+  warnings: readonly { code: 'overlap' | 'clamped'; loopId?: LoopId }[];
 }
 
 buildScene(state: KnitState, params: PhysicalParams): YarnScene
