@@ -68,6 +68,8 @@ export const en = {
   'legend.rows': 'rows alternate',
   'legend.focus': 'next loop',
   'legend.workingYarn': 'working yarn',
+  'legend.roundJump':
+    'thin pale yarn: joins the rounds in this flat drawing; a real round is closed',
 
   // ── stepper ──
   'stepper.title': 'Step through the knitting',

@@ -660,6 +660,11 @@ input {
   border: 0.18rem solid var(--swatch);
 }
 
+.legend__swatch--thin {
+  height: 0.2rem;
+  opacity: 0.5;
+}
+
 /* ── stepper ───────────────────────────────────────────────────────────────── */
 
 .stepper {

@@ -161,6 +161,19 @@ describe('one panel', () => {
     expect(swatch.style.getPropertyValue('--swatch')).toBe(PALETTES.dark.western);
   });
 
+  it('explains the thin pale yarn between rounds in the legend, in the round only', () => {
+    const { store, flush, root } = mount();
+    const label = 'thin pale yarn: joins the rounds in this flat drawing; a real round is closed';
+    expect(texts(root, '.legend__item')).not.toContain(label);
+    store.set({ mode: 'round' });
+    flush();
+    expect(texts(root, '.legend__item').at(-1)).toBe(label);
+    expect(root.querySelectorAll('.legend__swatch--thin')).toHaveLength(1);
+    store.set({ mode: 'flat' });
+    flush();
+    expect(texts(root, '.legend__item')).not.toContain(label);
+  });
+
   it('shows a note when the yarn does not fit the needle, and none otherwise', () => {
     const { store, flush, root } = mount();
     expect(texts(root, '.panel__warning')).toEqual([]);

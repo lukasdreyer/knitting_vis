@@ -48,6 +48,7 @@ interface LegendItem {
   readonly colours: readonly (keyof Palette)[];
   readonly label: TextKey;
   readonly outline?: boolean;
+  readonly thin?: boolean;
 }
 
 const LEGEND: Readonly<Record<Highlight, readonly LegendItem[]>> = {
@@ -63,6 +64,12 @@ const LEGEND: Readonly<Record<Highlight, readonly LegendItem[]>> = {
 const LEGEND_ALWAYS: readonly LegendItem[] = [
   { colours: ['focus'], label: 'legend.focus', outline: true },
   { colours: ['workingYarn'], label: 'legend.workingYarn' },
+];
+// In the round the fabric is drawn as a flat strip. The renderer draws the yarn's run from the
+// end of one round back to the start of the next thin and pale; without a word about it, it
+// looks like a drawing error.
+const LEGEND_ROUND: readonly LegendItem[] = [
+  { colours: ['yarn'], label: 'legend.roundJump', thin: true },
 ];
 
 function defaultObserveResize(element: HTMLElement, callback: () => void): () => void {
@@ -372,17 +379,24 @@ export function mountViews(container: HTMLElement, context: Context, init: Views
   };
 
   const drawLegend = (state: AppState, theme: Theme): void => {
-    const key = `${state.view.highlight}|${theme}|${state.locale}`;
+    const key = `${state.view.highlight}|${theme}|${state.locale}|${state.mode}`;
     if (key === legendKey) return;
     legendKey = key;
     const palette = PALETTES[theme];
     setText(legendTitle, t('legend.title'));
     legendList.replaceChildren(
-      ...[...LEGEND[state.view.highlight], ...LEGEND_ALWAYS].map((item) => {
+      ...[
+        ...LEGEND[state.view.highlight],
+        ...LEGEND_ALWAYS,
+        ...(state.mode === 'round' ? LEGEND_ROUND : []),
+      ].map((item) => {
         const swatches = item.colours.map((colour) => {
-          const swatch = h('span', {
-            class: item.outline ? 'legend__swatch legend__swatch--outline' : 'legend__swatch',
-          });
+          const variant = item.outline
+            ? ' legend__swatch--outline'
+            : item.thin
+              ? ' legend__swatch--thin'
+              : '';
+          const swatch = h('span', { class: `legend__swatch${variant}` });
           swatch.style.setProperty('--swatch', palette[colour]);
           return swatch;
         });

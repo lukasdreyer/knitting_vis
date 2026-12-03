@@ -74,6 +74,8 @@ export const de: Dictionary = {
   'legend.rows': 'Reihen im Wechsel',
   'legend.focus': 'nächste Masche',
   'legend.workingYarn': 'Arbeitsfaden',
+  'legend.roundJump':
+    'dünner blasser Faden: verbindet die Runden in dieser flachen Darstellung; echte Runden sind geschlossen',
 
   'stepper.title': 'Schritt für Schritt stricken',
   'stepper.first': 'Zurück zum Anschlag',
