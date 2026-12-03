@@ -84,7 +84,7 @@ Statements in the texts that no claim checks, because they are about the picture
 
 **Not done**
 
-- The app is not deployed: the repository has no remote.
+- Deployed on 2026-12-03 to https://lukasdreyer.github.io/knitting_vis/ by the deploy workflow.
 - The lesson texts are not reviewed by the user. Keys in `src/app/i18n/en.ts` and `de.ts`:
   - card and list: `lessons.title`, `lessons.label`, `lessons.none`, `lessons.option`, `lessons.heading`, `lessons.step`, `lessons.back`, `lessons.next`, `lessons.nextLesson`, `lessons.reset`, `lessons.leave`, `lessons.focus.view`, `lessons.focus.diagram`, `lessons.focus.controls`
   - `lesson.mount.title`, `.s1`, `.s2`, `.s3`
